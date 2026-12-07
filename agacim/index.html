@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" href="https://raw.githubusercontent.com/cemalevli38/My_Site_Repo/main/agacim/agac.ico" type="image/x-icon">
   <title>Ağacımı Süsle 🎄</title>
   <style>
     :root {
@@ -446,7 +445,6 @@
         if (docSnap.exists() && Array.isArray(docSnap.data().susler)) {
           currentOrnaments = docSnap.data().susler;
         } else {
-          await setDoc(treeDocRef, { susler: [] });
           currentOrnaments = [];
         }
 
@@ -456,7 +454,7 @@
       } catch (error) {
         console.error("Veri çekme hatası:", error);
         loader.style.display = "block";
-        loader.innerText = "Bağlantı hatası! Firestore kurallarını kontrol et.";
+        loader.innerText = `Bağlantı hatası (${error.code || error.message}). Firestore kurallarını kontrol et.`;
       }
     }
 
@@ -526,7 +524,7 @@
         };
 
         // arrayUnion: aynı anda birden fazla kişi süs asarsa birbirini ezmez
-        await updateDoc(treeDocRef, { susler: arrayUnion(newOrnament) });
+        await setDoc(treeDocRef, { susler: arrayUnion(newOrnament) }, { merge: true });
 
         localStorage.setItem("lastOrnamentTime", String(Date.now()));
         nameInput.value = "";
