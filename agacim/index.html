@@ -49,7 +49,6 @@
       margin-top: 5px;
     }
 
-    /* Ağaç Alanı */
     .tree-container {
       position: relative;
       width: 100%;
@@ -71,7 +70,6 @@
       filter: drop-shadow(0 0 15px rgba(16, 185, 129, 0.2));
     }
 
-    /* Süslerin Dizileceği Katman */
     .ornaments-layer {
       position: absolute;
       inset: 0;
@@ -107,7 +105,6 @@
       white-space: nowrap;
     }
 
-    /* Butonlar */
     .btn {
       background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
       color: #090d16;
@@ -132,7 +129,6 @@
       transform: scale(0.97);
     }
 
-    /* Modal Yapısı */
     .modal-overlay {
       position: fixed;
       inset: 0;
@@ -165,7 +161,6 @@
       text-align: center;
     }
 
-    /* Süs Seçici */
     .icon-selector {
       display: flex;
       justify-content: space-between;
@@ -222,7 +217,6 @@
       box-shadow: none;
     }
 
-    /* Mesaj Okuma Kutusu */
     .message-box {
       background: #0f141d;
       padding: 15px;
@@ -256,8 +250,7 @@
 
   <div class="tree-container">
     <div class="loading-text" id="loadingIndicator">Süsler yükleniyor...</div>
-    
-    <!-- Minimalist Katmanlı Çam Ağacı SVG -->
+
     <svg class="tree-svg" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
       <rect x="85" y="195" width="30" height="35" rx="4" fill="#4a3525"/>
       <polygon points="100,15 35,95 165,95" fill="#0f5132"/>
@@ -271,11 +264,10 @@
 
   <button class="btn" id="openAddBtn">✨ Ağaca Süs Ekle</button>
 
-  <!-- Süs Ekleme Modalı -->
   <div class="modal-overlay" id="addModal">
     <div class="modal">
       <h2>Süsünü Seç ve Mesaj Yaz</h2>
-      
+
       <div class="icon-selector" id="iconSelector">
         <div class="icon-option selected" data-icon="🔴">🔴</div>
         <div class="icon-option" data-icon="🎁">🎁</div>
@@ -294,7 +286,6 @@
     </div>
   </div>
 
-  <!-- Mesaj Okuma Modalı -->
   <div class="modal-overlay" id="readModal">
     <div class="modal">
       <h2 id="readTitle">Gönderen</h2>
@@ -303,29 +294,24 @@
     </div>
   </div>
 
-  <!-- Firebase Modüler SDK Bağlantısı -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    // ⚠️ BURAYA KENDİ FIREBASE PROJE BİLGİLERİNİ YAPIŞTIR ⚠️
     const firebaseConfig = {
       apiKey: "AIzaSyAjDKBmOYXEHVLaDm5HUnTi-eg7JmHmKI8",
       authDomain: "cemalin-agaci.firebaseapp.com",
       projectId: "cemalin-agaci",
       storageBucket: "cemalin-agaci.firebasestorage.app",
       messagingSenderId: "18878923409",
-      appId: "1:18878923409:web:68dc96d986e40af940b530"
+      appId: "1:18878923409:web:68dc96d986e40af940b530",
+      measurementId: "G-92C57XYBCS"
     };
 
-    // Firebase Başlatma
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
-    
-    // Tüm süslerin tutulacağı tek belge referansı (Kota dostu yapı)
     const treeDocRef = doc(db, "agaclar", "cemalin_agaci");
 
-    // Koordinatlar
     const slots = [
       { top: 32, left: 45 }, { top: 35, left: 57 },
       { top: 47, left: 38 }, { top: 49, left: 52 }, { top: 46, left: 64 },
@@ -334,14 +320,10 @@
     ];
 
     let selectedIcon = "🔴";
-    // Mesajların açılacağı tarih (1 Ocak 2027)
     const unlockDate = new Date("2027-01-01T00:00:00");
-
-    // URL'de ?admin=1 varsa kilidi otomatik aç (Senin okuman için gizli parametre)
     const urlParams = new URLSearchParams(window.location.search);
     const isAdmin = urlParams.get("admin") === "1";
 
-    // Süs seçimi olayları
     document.querySelectorAll(".icon-option").forEach(option => {
       option.addEventListener("click", () => {
         document.querySelectorAll(".icon-option").forEach(o => o.classList.remove("selected"));
@@ -350,23 +332,21 @@
       });
     });
 
-    // Veritabanından Süsleri Çek ve Çiz
     async function loadOrnaments() {
       const loader = document.getElementById("loadingIndicator");
       try {
         const docSnap = await getDoc(treeDocRef);
         loader.style.display = "none";
 
-        if (docSnap.exists() && docSnap.data().susler) {
+        if (docSnap.exists() && Array.isArray(docSnap.data().susler)) {
           renderTree(docSnap.data().susler);
         } else {
-          // İlk açılışta belge yoksa oluştur
-          await setDoc(treeDocRef, { susler: [] });
+          await setDoc(treeDocRef, { susler: [] }, { merge: true });
           renderTree([]);
         }
       } catch (error) {
         console.error("Veri çekme hatası:", error);
-        loader.innerText = "Bağlantı hatası! Firebase ayarlarını kontrol et.";
+        loader.innerText = "Bağlantı hatası! Firestore ve eklentileri kontrol et.";
       }
     }
 
@@ -375,7 +355,6 @@
       layer.innerHTML = "";
 
       ornaments.forEach((item, index) => {
-        // Sabit koordinat varsa onu kullan, yoksa isme/indexe göre deterministik konum üret (sayfa yenilenince yerleri değişmesin)
         const pos = slots[index] || {
           top: 35 + ((index * 17) % 45),
           left: 25 + ((index * 29) % 50)
@@ -395,7 +374,6 @@
       });
     }
 
-    // Yeni Süsü Firebase'e Kaydet
     async function saveOrnament() {
       const nameInput = document.getElementById("senderName");
       const msgInput = document.getElementById("senderMessage");
@@ -421,17 +399,17 @@
       };
 
       try {
-        await updateDoc(treeDocRef, {
+        await setDoc(treeDocRef, {
           susler: arrayUnion(newOrnament)
-        });
+        }, { merge: true });
 
         nameInput.value = "";
         msgInput.value = "";
         closeModals();
-        await loadOrnaments(); // Ağacı güncelle
+        await loadOrnaments();
       } catch (error) {
         console.error("Kaydetme hatası:", error);
-        alert("Süs asılırken bir hata oluştu, tekrar dene!");
+        alert("Süs asılırken hata oluştu: " + error.message);
       } finally {
         saveBtn.disabled = false;
         saveBtn.innerText = "As";
@@ -443,11 +421,11 @@
       const isUnlocked = isAdmin || now >= unlockDate;
 
       document.getElementById("readTitle").innerText = `${item.icon} ${item.name} diyor ki:`;
-      
+
       if (isUnlocked) {
         document.getElementById("readContent").innerText = item.message;
       } else {
-        document.getElementById("readContent").innerHTML = 
+        document.getElementById("readContent").innerHTML =
           `🔒 <b>Bu mesaj henüz kilitli!</b><br><br>1 Ocak'ta yılbaşına girdiğimizde okunabilecek 👀`;
       }
 
@@ -464,7 +442,6 @@
       }[tag]));
     }
 
-    // Buton Dinleyicileri
     document.getElementById("openAddBtn").addEventListener("click", () => {
       document.getElementById("addModal").classList.add("active");
     });
@@ -472,7 +449,6 @@
     document.getElementById("closeReadBtn").addEventListener("click", closeModals);
     document.getElementById("saveBtn").addEventListener("click", saveOrnament);
 
-    // Başlat
     loadOrnaments();
   </script>
 </body>
