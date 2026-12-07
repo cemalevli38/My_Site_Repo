@@ -48,6 +48,22 @@
     }
   },
   {
+    "name": "agacim",
+    "path": "agacim",
+    "sha": "58dd32e572df31cec8a3ee0eba65fdede7770013",
+    "size": 0,
+    "url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/agacim?ref=main",
+    "html_url": "https://github.com/cemalevli38/My_Site_Repo/tree/main/agacim",
+    "git_url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/trees/58dd32e572df31cec8a3ee0eba65fdede7770013",
+    "download_url": null,
+    "type": "dir",
+    "_links": {
+      "self": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/agacim?ref=main",
+      "git": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/trees/58dd32e572df31cec8a3ee0eba65fdede7770013",
+      "html": "https://github.com/cemalevli38/My_Site_Repo/tree/main/agacim"
+    }
+  },
+  {
     "name": "background.avif",
     "path": "background.avif",
     "sha": "a4b6ea3677a681a02037e5eaf2863e64af0e2f03",
@@ -338,16 +354,16 @@
   {
     "name": "projects.json",
     "path": "projects.json",
-    "sha": "eba65d91389b3272b4dae95f6ad131166579f300",
+    "sha": "b1c3741573f2047e027e9d24f7b207405cd2d621",
     "size": 28242,
     "url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/projects.json?ref=main",
     "html_url": "https://github.com/cemalevli38/My_Site_Repo/blob/main/projects.json",
-    "git_url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/eba65d91389b3272b4dae95f6ad131166579f300",
+    "git_url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/b1c3741573f2047e027e9d24f7b207405cd2d621",
     "download_url": "https://raw.githubusercontent.com/cemalevli38/My_Site_Repo/main/projects.json",
     "type": "file",
     "_links": {
       "self": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/projects.json?ref=main",
-      "git": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/eba65d91389b3272b4dae95f6ad131166579f300",
+      "git": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/b1c3741573f2047e027e9d24f7b207405cd2d621",
       "html": "https://github.com/cemalevli38/My_Site_Repo/blob/main/projects.json"
     }
   },
