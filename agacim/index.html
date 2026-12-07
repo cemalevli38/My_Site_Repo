@@ -276,7 +276,7 @@
         <div class="icon-option" data-icon="🍬">🍬</div>
       </div>
 
-      <input type="text" id="senderName" placeholder="Adın veya takma adın..." maxlength="18">
+      <input type="text" id="senderName" placeholder="Adın veya takma adın..." maxlength="20">
       <textarea id="senderMessage" placeholder="Mesajını buraya bırak..." maxlength="250"></textarea>
 
       <div class="modal-actions">
@@ -296,7 +296,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAjDKBmOYXEHVLaDm5HUnTi-eg7JmHmKI8",
@@ -320,9 +320,11 @@
     ];
 
     let selectedIcon = "🔴";
+    let currentOrnaments = [];
     const unlockDate = new Date("2027-01-01T00:00:00");
     const urlParams = new URLSearchParams(window.location.search);
     const isAdmin = urlParams.get("admin") === "1";
+    const COOLDOWN_MS = 20000; // Aynı cihazdan 20 sn bekleme süresi
 
     document.querySelectorAll(".icon-option").forEach(option => {
       option.addEventListener("click", () => {
@@ -339,14 +341,17 @@
         loader.style.display = "none";
 
         if (docSnap.exists() && Array.isArray(docSnap.data().susler)) {
-          renderTree(docSnap.data().susler);
+          currentOrnaments = docSnap.data().susler;
+          renderTree(currentOrnaments);
         } else {
-          await setDoc(treeDocRef, { susler: [] }, { merge: true });
+          // Kurala uygun boş belge oluşturma
+          await setDoc(treeDocRef, { susler: [] });
+          currentOrnaments = [];
           renderTree([]);
         }
       } catch (error) {
         console.error("Veri çekme hatası:", error);
-        loader.innerText = "Bağlantı hatası! Firestore ve eklentileri kontrol et.";
+        loader.innerText = "Bağlantı hatası! Firestore kurallarını kontrol et.";
       }
     }
 
@@ -365,7 +370,7 @@
         el.style.top = pos.top + "%";
         el.style.left = pos.left + "%";
         el.innerHTML = `
-          <span>${item.icon}</span>
+          <span>${escapeHTML(item.icon)}</span>
           <span class="ornament-name">${escapeHTML(item.name)}</span>
         `;
 
@@ -379,34 +384,59 @@
       const msgInput = document.getElementById("senderMessage");
       const saveBtn = document.getElementById("saveBtn");
 
-      const name = nameInput.value.trim();
-      const message = msgInput.value.trim();
+      const name = nameInput.value.trim().slice(0, 20);
+      const message = msgInput.value.trim().slice(0, 250);
+      const icon = String(selectedIcon).slice(0, 8);
 
       if (!name || !message) {
         alert("İsim ve mesaj alanını boş bırakma knk!");
         return;
       }
 
+      const lastSent = Number(localStorage.getItem("lastOrnamentTime") || 0);
+      const remainingSec = Math.ceil((COOLDOWN_MS - (Date.now() - lastSent)) / 1000);
+      if (remainingSec > 0) {
+        alert(`Çok hızlı asıyorsun bro 😅 ${remainingSec} saniye sonra tekrar dene.`);
+        return;
+      }
+
       saveBtn.disabled = true;
       saveBtn.innerText = "Asılıyor...";
 
-      const newOrnament = {
-        id: Date.now(),
-        name: name,
-        icon: selectedIcon,
-        message: message,
-        createdAt: new Date().toISOString()
-      };
-
       try {
-        await setDoc(treeDocRef, {
-          susler: arrayUnion(newOrnament)
-        }, { merge: true });
+        // Kayıttan hemen önce güncel listeyi çekerek çakışma ve size() uyumsuzluğunu önle
+        const latestSnap = await getDoc(treeDocRef);
+        const baseList = (latestSnap.exists() && Array.isArray(latestSnap.data().susler))
+          ? latestSnap.data().susler
+          : currentOrnaments;
+
+        if (baseList.length >= 300) {
+          alert("Ağaç full doldu kardo, maksimum süs sınırına ulaşıldı!");
+          return;
+        }
+
+        const newOrnament = {
+          id: Math.floor(Date.now()),
+          name: name,
+          icon: icon,
+          message: message,
+          createdAt: new Date().toISOString()
+        };
+
+        const updatedList = [...baseList, newOrnament];
+
+        // Kuraldaki size() == resource.data.susler.size() + 1 ve son eleman kontrolü için updateDoc
+        await updateDoc(treeDocRef, {
+          susler: updatedList
+        });
+
+        localStorage.setItem("lastOrnamentTime", String(Date.now()));
+        currentOrnaments = updatedList;
+        renderTree(currentOrnaments);
 
         nameInput.value = "";
         msgInput.value = "";
         closeModals();
-        await loadOrnaments();
       } catch (error) {
         console.error("Kaydetme hatası:", error);
         alert("Süs asılırken hata oluştu: " + error.message);
@@ -437,7 +467,7 @@
     }
 
     function escapeHTML(str) {
-      return str.replace(/[&<>'"]/g, tag => ({
+      return String(str).replace(/[&<>'"]/g, tag => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
       }[tag]));
     }
