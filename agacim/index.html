@@ -41,6 +41,17 @@
       margin-bottom: 12px;
     }
     .vault-badge.show { display: block; }
+    .vault-badge button {
+      margin-left: 8px;
+      background: transparent;
+      border: 1px solid #10b981;
+      color: #6ee7b7;
+      border-radius: 999px;
+      padding: 2px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+    .vault-badge button:hover { background: rgba(16, 185, 129, 0.25); }
 
     .tree-container {
       width: 100%;
@@ -230,7 +241,10 @@
     <p id="statusText">Bir süs seç ve yeni yıl mesajını bırak!</p>
   </header>
 
-  <div class="vault-badge" id="vaultBadge">🔓 Kasa açık: tüm mesajlar okunabilir</div>
+  <div class="vault-badge" id="vaultBadge">
+    🔓 Kasa açık: tüm mesajlar okunabilir
+    <button id="closeVaultBtn" type="button">🔒 Kapat</button>
+  </div>
 
   <div class="tree-container" id="treeContainer">
     <div class="loading-text" id="loadingIndicator">Süsler yükleniyor...</div>
@@ -306,6 +320,9 @@
     // ---- Kasa (admin) anahtarı ----
     // Anahtarın kendisi kodda yok, sadece SHA-256 özeti var.
     // Kullanım: sayfa_adresi/?kasa=cemal_2027_yilbasi_kasa_9f8K2mP7xQ4zL1vN
+    // Kasayı kapatmak için: düz linke gir, ?kasa=kapat aç ya da rozetteki "Kapat" butonuna bas
+    const CLOSE_CODE = "kapat";
+    try { sessionStorage.removeItem("kasaKey"); } catch (e) {}
     const KASA_HASH = "e9c905172419f94ef8e9cc2e43e2959d85d708858b4941c7d6740949076a92b4";
 
     async function sha256Hex(text) {
@@ -314,21 +331,11 @@
     }
 
     async function checkVault() {
-      const params = new URLSearchParams(window.location.search);
-      let key = params.get("kasa");
-      try {
-        if (key) {
-          sessionStorage.setItem("kasaKey", key);
-          // Anahtarı adres çubuğundan temizle
-          params.delete("kasa");
-          const clean = window.location.pathname + (params.toString() ? "?" + params.toString() : "");
-          history.replaceState(null, "", clean);
-        } else {
-          key = sessionStorage.getItem("kasaKey");
-        }
-      } catch (e) { /* sessionStorage kapalıysa sorun değil */ }
-
-      if (!key || !window.crypto || !crypto.subtle) return false;
+      // Kasa SADECE adreste geçerli ?kasa=... varsa açılır.
+      // Düz linke girince (anahtar yok) her zaman kapalıdır.
+      const key = new URLSearchParams(window.location.search).get("kasa");
+      if (!key || key === CLOSE_CODE) return false;
+      if (!window.crypto || !crypto.subtle) return false;
       return (await sha256Hex(key)) === KASA_HASH;
     }
 
@@ -341,7 +348,6 @@
     const PER_PAGE = slots.length;
     const MAX_ORNAMENTS = 300;
     const COOLDOWN_MS = 20000;
-    const unlockDate = new Date("2027-01-01T00:00:00");
 
     let selectedIcon = "🔴";
     let currentOrnaments = [];
@@ -359,24 +365,13 @@
     }
 
     function isUnlocked() {
-      return vaultOpen || new Date() >= unlockDate;
+      return vaultOpen;
     }
 
     function updateStatus() {
-      if (vaultOpen) {
-        $("statusText").textContent = "Kasa açık, tüm mesajları okuyabilirsin 🎁";
-        return;
-      }
-      const diff = unlockDate - new Date();
-      if (diff <= 0) {
-        $("statusText").textContent = "Yeni yıl geldi! Mesajlar artık açık 🎉";
-        return;
-      }
-      const d = Math.floor(diff / 86400000);
-      const h = Math.floor((diff % 86400000) / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      $("statusText").textContent = `Mesajların açılmasına: ${d}g ${h}s ${m}dk ${s}sn`;
+      $("statusText").textContent = vaultOpen
+        ? "Kasa açık, tüm mesajları okuyabilirsin 🎁"
+        : "Bir süs seç ve yeni yıl mesajını bırak!";
     }
 
     document.querySelectorAll(".icon-option").forEach(option => {
@@ -511,7 +506,7 @@
           : "";
       } else {
         $("readContent").innerHTML =
-          `🔒 <b>Bu mesaj henüz kilitli!</b><br><br>1 Ocak'ta yılbaşına girdiğimizde okunabilecek 👀`;
+          `🔒 <b>Bu mesaj henüz kilitli!</b><br><br>Okuyamazsın 👀`;
         $("readDate").innerText = "";
       }
       $("readModal").classList.add("active");
@@ -542,6 +537,11 @@
       ov.addEventListener("click", e => { if (e.target === ov) closeModals(); });
     });
     document.addEventListener("keydown", e => { if (e.key === "Escape") closeModals(); });
+
+    $("closeVaultBtn").addEventListener("click", () => {
+      // Düz linke dön: kasa kapanır
+      window.location.href = window.location.pathname;
+    });
 
     // ---- Kar efekti ----
     (function snow() {
@@ -579,7 +579,6 @@
       vaultOpen = await checkVault();
       if (vaultOpen) $("vaultBadge").classList.add("show");
       updateStatus();
-      setInterval(updateStatus, 1000);
       loadOrnaments();
     })();
   </script>
