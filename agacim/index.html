@@ -34,7 +34,7 @@
 
     header {
       text-align: center;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
 
     header h1 {
@@ -53,7 +53,7 @@
       position: relative;
       width: 100%;
       max-width: 380px;
-      height: 460px;
+      height: 440px;
       background: radial-gradient(circle at center, #182232 0%, #0b0e14 80%);
       border: 1px solid #1e293b;
       border-radius: 20px;
@@ -61,7 +61,7 @@
       justify-content: center;
       align-items: center;
       box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-      margin-bottom: 20px;
+      margin-bottom: 12px;
     }
 
     .tree-svg {
@@ -103,6 +103,46 @@
       margin-top: -4px;
       border: 1px solid #334155;
       white-space: nowrap;
+    }
+
+    /* Sayfalama Çubuğu */
+    .pagination {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .page-btn {
+      background: #151b26;
+      color: var(--text-main);
+      border: 1px solid #2a3649;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .page-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .page-info {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      flex: 1;
     }
 
     .btn {
@@ -262,6 +302,12 @@
     <div class="ornaments-layer" id="ornamentsLayer"></div>
   </div>
 
+  <div class="pagination">
+    <button class="page-btn" id="prevPageBtn">◀ Önceki</button>
+    <div class="page-info" id="pageInfo">Sayfa 1 / 1 (0 süs)</div>
+    <button class="page-btn" id="nextPageBtn">Sonraki ▶</button>
+  </div>
+
   <button class="btn" id="openAddBtn">✨ Ağaca Süs Ekle</button>
 
   <div class="modal-overlay" id="addModal">
@@ -312,19 +358,22 @@
     const db = getFirestore(app);
     const treeDocRef = doc(db, "agaclar", "cemalin_agaci");
 
+    // Her ağaçta görünecek süs sayısı (14 slot)
     const slots = [
       { top: 32, left: 45 }, { top: 35, left: 57 },
       { top: 47, left: 38 }, { top: 49, left: 52 }, { top: 46, left: 64 },
       { top: 61, left: 32 }, { top: 63, left: 46 }, { top: 60, left: 59 }, { top: 64, left: 70 },
       { top: 75, left: 26 }, { top: 77, left: 40 }, { top: 74, left: 53 }, { top: 78, left: 65 }, { top: 75, left: 76 }
     ];
+    const PER_PAGE = slots.length;
 
     let selectedIcon = "🔴";
     let currentOrnaments = [];
+    let currentPage = 1;
     const unlockDate = new Date("2027-01-01T00:00:00");
     const urlParams = new URLSearchParams(window.location.search);
     const isAdmin = urlParams.get("admin") === "1";
-    const COOLDOWN_MS = 20000; // Aynı cihazdan 20 sn bekleme süresi
+    const COOLDOWN_MS = 20000;
 
     document.querySelectorAll(".icon-option").forEach(option => {
       option.addEventListener("click", () => {
@@ -334,7 +383,7 @@
       });
     });
 
-    async function loadOrnaments() {
+    async function loadOrnaments(goToLastPage = false) {
       const loader = document.getElementById("loadingIndicator");
       try {
         const docSnap = await getDoc(treeDocRef);
@@ -342,29 +391,35 @@
 
         if (docSnap.exists() && Array.isArray(docSnap.data().susler)) {
           currentOrnaments = docSnap.data().susler;
-          renderTree(currentOrnaments);
         } else {
-          // Kurala uygun boş belge oluşturma
           await setDoc(treeDocRef, { susler: [] });
           currentOrnaments = [];
-          renderTree([]);
         }
+
+        const totalPages = Math.max(1, Math.ceil(currentOrnaments.length / PER_PAGE));
+        if (goToLastPage) {
+          currentPage = totalPages;
+        } else if (currentPage > totalPages) {
+          currentPage = totalPages;
+        }
+
+        renderCurrentPage();
       } catch (error) {
         console.error("Veri çekme hatası:", error);
         loader.innerText = "Bağlantı hatası! Firestore kurallarını kontrol et.";
       }
     }
 
-    function renderTree(ornaments) {
+    function renderCurrentPage() {
       const layer = document.getElementById("ornamentsLayer");
       layer.innerHTML = "";
 
-      ornaments.forEach((item, index) => {
-        const pos = slots[index] || {
-          top: 35 + ((index * 17) % 45),
-          left: 25 + ((index * 29) % 50)
-        };
+      const totalPages = Math.max(1, Math.ceil(currentOrnaments.length / PER_PAGE));
+      const startIdx = (currentPage - 1) * PER_PAGE;
+      const pageItems = currentOrnaments.slice(startIdx, startIdx + PER_PAGE);
 
+      pageItems.forEach((item, localIdx) => {
+        const pos = slots[localIdx];
         const el = document.createElement("div");
         el.className = "ornament";
         el.style.top = pos.top + "%";
@@ -377,6 +432,11 @@
         el.addEventListener("click", () => openReadModal(item));
         layer.appendChild(el);
       });
+
+      document.getElementById("pageInfo").innerText =
+        `Ağaç ${currentPage} / ${totalPages} (${currentOrnaments.length} süs)`;
+      document.getElementById("prevPageBtn").disabled = currentPage <= 1;
+      document.getElementById("nextPageBtn").disabled = currentPage >= totalPages;
     }
 
     async function saveOrnament() {
@@ -404,14 +464,13 @@
       saveBtn.innerText = "Asılıyor...";
 
       try {
-        // Kayıttan hemen önce güncel listeyi çekerek çakışma ve size() uyumsuzluğunu önle
         const latestSnap = await getDoc(treeDocRef);
         const baseList = (latestSnap.exists() && Array.isArray(latestSnap.data().susler))
           ? latestSnap.data().susler
           : currentOrnaments;
 
         if (baseList.length >= 300) {
-          alert("Ağaç full doldu kardo, maksimum süs sınırına ulaşıldı!");
+          alert("Maksimum süs sınırına ulaşıldı kardo!");
           return;
         }
 
@@ -425,14 +484,14 @@
 
         const updatedList = [...baseList, newOrnament];
 
-        // Kuraldaki size() == resource.data.susler.size() + 1 ve son eleman kontrolü için updateDoc
         await updateDoc(treeDocRef, {
           susler: updatedList
         });
 
         localStorage.setItem("lastOrnamentTime", String(Date.now()));
         currentOrnaments = updatedList;
-        renderTree(currentOrnaments);
+        currentPage = Math.max(1, Math.ceil(currentOrnaments.length / PER_PAGE));
+        renderCurrentPage();
 
         nameInput.value = "";
         msgInput.value = "";
@@ -471,6 +530,21 @@
         '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
       }[tag]));
     }
+
+    document.getElementById("prevPageBtn").addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderCurrentPage();
+      }
+    });
+
+    document.getElementById("nextPageBtn").addEventListener("click", () => {
+      const totalPages = Math.max(1, Math.ceil(currentOrnaments.length / PER_PAGE));
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderCurrentPage();
+      }
+    });
 
     document.getElementById("openAddBtn").addEventListener("click", () => {
       document.getElementById("addModal").classList.add("active");
