@@ -187,17 +187,22 @@
       box-shadow: 0 15px 40px rgba(0,0,0,0.8);
     }
     .modal h2 { font-size: 1.2rem; margin-bottom: 15px; text-align: center; }
-    .icon-selector { display: flex; justify-content: space-between; margin-bottom: 15px; gap: 8px; }
+    .icon-selector {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      margin-bottom: 15px;
+      gap: 8px;
+    }
     .icon-option {
-      font-size: 1.6rem;
-      padding: 8px;
+      font-size: 1.45rem;
+      padding: 8px 4px;
       border-radius: 10px;
       background: #0f141d;
       border: 2px solid transparent;
       cursor: pointer;
-      flex: 1;
       text-align: center;
       transition: 0.2s;
+      line-height: 1.2;
     }
     .icon-option.selected { border-color: var(--accent); background: rgba(0, 242, 254, 0.1); }
     input, textarea {
