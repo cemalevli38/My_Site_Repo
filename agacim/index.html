@@ -30,6 +30,25 @@
     header h1 { font-size: 1.6rem; letter-spacing: 0.5px; text-shadow: 0 0 12px var(--accent-glow); }
     header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 5px; }
 
+    .countdown {
+      position: relative;
+      z-index: 1;
+      display: none;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .countdown.show { display: flex; }
+    .cd-box {
+      background: var(--card-bg);
+      border: 1px solid #2a3649;
+      border-radius: 10px;
+      padding: 6px 10px;
+      min-width: 58px;
+      text-align: center;
+    }
+    .cd-num { display: block; font-size: 1.25rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .cd-label { font-size: 0.65rem; color: var(--text-muted); }
+
     .vault-badge {
       display: none;
       background: rgba(16, 185, 129, 0.15);
@@ -241,6 +260,13 @@
     <p id="statusText">Bir süs seç ve yeni yıl mesajını bırak!</p>
   </header>
 
+  <div class="countdown" id="countdown">
+    <div class="cd-box"><span class="cd-num" id="cdD">0</span><span class="cd-label">gün</span></div>
+    <div class="cd-box"><span class="cd-num" id="cdH">0</span><span class="cd-label">saat</span></div>
+    <div class="cd-box"><span class="cd-num" id="cdM">0</span><span class="cd-label">dk</span></div>
+    <div class="cd-box"><span class="cd-num" id="cdS">0</span><span class="cd-label">sn</span></div>
+  </div>
+
   <div class="vault-badge" id="vaultBadge">
     🔓 Kasa açık: tüm mesajlar okunabilir
     <button id="closeVaultBtn" type="button">🔒 Kapat</button>
@@ -331,7 +357,7 @@
     }
 
     async function checkVault() {
-      // Kasa SADECE adreste geçerli ?kasa=... varsa açılır.
+      // Kasa SADECE adreste geçerli ?kasa=... varsa açılır (yılbaşında zaten herkese açılır).
       // Düz linke girince (anahtar yok) her zaman kapalıdır.
       const key = new URLSearchParams(window.location.search).get("kasa");
       if (!key || key === CLOSE_CODE) return false;
@@ -348,6 +374,7 @@
     const PER_PAGE = slots.length;
     const MAX_ORNAMENTS = 300;
     const COOLDOWN_MS = 20000;
+    const unlockDate = new Date("2027-01-01T00:00:00");
 
     let selectedIcon = "🔴";
     let currentOrnaments = [];
@@ -365,13 +392,36 @@
     }
 
     function isUnlocked() {
-      return vaultOpen;
+      return vaultOpen || new Date() >= unlockDate;
     }
 
+    let wasLocked = null;
     function updateStatus() {
-      $("statusText").textContent = vaultOpen
-        ? "Kasa açık, tüm mesajları okuyabilirsin 🎁"
-        : "Bir süs seç ve yeni yıl mesajını bırak!";
+      const diff = unlockDate - new Date();
+      const cd = $("countdown");
+
+      if (diff > 0) {
+        const pad = n => String(n).padStart(2, "0");
+        $("cdD").textContent = Math.floor(diff / 86400000);
+        $("cdH").textContent = pad(Math.floor((diff % 86400000) / 3600000));
+        $("cdM").textContent = pad(Math.floor((diff % 3600000) / 60000));
+        $("cdS").textContent = pad(Math.floor((diff % 60000) / 1000));
+        cd.classList.add("show");
+      } else {
+        cd.classList.remove("show");
+      }
+
+      if (vaultOpen) {
+        $("statusText").textContent = "Kasa açık, tüm mesajları okuyabilirsin 🎁";
+      } else if (diff > 0) {
+        $("statusText").textContent = "Bir süs seç ve yeni yıl mesajını bırak! Mesajlar yılbaşında açılacak 🎆";
+      } else {
+        $("statusText").textContent = "Yeni yıl geldi! Mesajlar artık açık 🎉";
+      }
+
+      // Süre dolduğu an sayfa açıksa otomatik bildirim
+      if (wasLocked === true && diff <= 0) toast("Yeni yıl! Mesajlar açıldı 🎉");
+      wasLocked = diff > 0;
     }
 
     document.querySelectorAll(".icon-option").forEach(option => {
@@ -506,7 +556,7 @@
           : "";
       } else {
         $("readContent").innerHTML =
-          `🔒 <b>Bu mesaj henüz kilitli!</b><br><br>Okuyamazsın 👀`;
+          `🔒 <b>Bu mesaj henüz kilitli!</b><br><br>Mesajlar yılbaşında (1 Ocak) otomatik olarak açılacak 👀`;
         $("readDate").innerText = "";
       }
       $("readModal").classList.add("active");
@@ -579,6 +629,7 @@
       vaultOpen = await checkVault();
       if (vaultOpen) $("vaultBadge").classList.add("show");
       updateStatus();
+      setInterval(updateStatus, 1000);
       loadOrnaments();
     })();
   </script>
