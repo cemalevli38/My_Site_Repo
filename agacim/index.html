@@ -105,6 +105,7 @@
       white-space: nowrap;
     }
 
+    /* Sayfalama Çubuğu */
     .pagination {
       width: 100%;
       max-width: 380px;
@@ -357,6 +358,7 @@
     const db = getFirestore(app);
     const treeDocRef = doc(db, "agaclar", "cemalin_agaci");
 
+    // Her ağaçta görünecek süs sayısı (14 slot)
     const slots = [
       { top: 32, left: 45 }, { top: 35, left: 57 },
       { top: 47, left: 38 }, { top: 49, left: 52 }, { top: 46, left: 64 },
@@ -365,25 +367,12 @@
     ];
     const PER_PAGE = slots.length;
 
-    // İstersen bu param adını ve anahtarı kendi kafana göre uzun bir şey yap
-    const SECRET_PARAM = "kasa";
-    const SECRET_KEY = "cemal_2027_yilbasi_ozel_anahtar_8xR4mP9vL2qZ7tY5";
-
     let selectedIcon = "🔴";
     let currentOrnaments = [];
     let currentPage = 1;
     const unlockDate = new Date("2027-01-01T00:00:00");
-
     const urlParams = new URLSearchParams(window.location.search);
-    let isAdmin = sessionStorage.getItem("treeAdminUnlocked") === "1";
-
-    if (urlParams.get(SECRET_PARAM) === SECRET_KEY) {
-      isAdmin = true;
-      sessionStorage.setItem("treeAdminUnlocked", "1");
-      // Anahtar adres çubuğunda/geçmişte görünmesin diye URL'yi temizle
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-
+    const isAdmin = urlParams.get("admin") === "1";
     const COOLDOWN_MS = 20000;
 
     document.querySelectorAll(".icon-option").forEach(option => {
@@ -536,4 +525,35 @@
       document.querySelectorAll(".modal-overlay").forEach(m => m.classList.remove("active"));
     }
 
-    function escapeHTML(
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+
+    document.getElementById("prevPageBtn").addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage--;
+        renderCurrentPage();
+      }
+    });
+
+    document.getElementById("nextPageBtn").addEventListener("click", () => {
+      const totalPages = Math.max(1, Math.ceil(currentOrnaments.length / PER_PAGE));
+      if (currentPage < totalPages) {
+        currentPage++;
+        renderCurrentPage();
+      }
+    });
+
+    document.getElementById("openAddBtn").addEventListener("click", () => {
+      document.getElementById("addModal").classList.add("active");
+    });
+    document.getElementById("cancelAddBtn").addEventListener("click", closeModals);
+    document.getElementById("closeReadBtn").addEventListener("click", closeModals);
+    document.getElementById("saveBtn").addEventListener("click", saveOrnament);
+
+    loadOrnaments();
+  </script>
+</body>
+</html>
