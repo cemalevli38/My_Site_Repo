@@ -13,14 +13,7 @@
       --text-main: #f1f5f9;
       --text-muted: #94a3b8;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', system-ui, sans-serif;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body {
       background-color: var(--bg-color);
       color: var(--text-main);
@@ -31,26 +24,25 @@
       padding: 20px;
       overflow-x: hidden;
     }
+    #snow { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    header, .tree-container, .pagination, .btn, .vault-badge { position: relative; z-index: 1; }
+    header { text-align: center; margin-bottom: 14px; }
+    header h1 { font-size: 1.6rem; letter-spacing: 0.5px; text-shadow: 0 0 12px var(--accent-glow); }
+    header p { color: var(--text-muted); font-size: 0.9rem; margin-top: 5px; }
 
-    header {
-      text-align: center;
-      margin-bottom: 14px;
+    .vault-badge {
+      display: none;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid #10b981;
+      color: #6ee7b7;
+      font-size: 0.8rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
     }
-
-    header h1 {
-      font-size: 1.6rem;
-      letter-spacing: 0.5px;
-      text-shadow: 0 0 12px var(--accent-glow);
-    }
-
-    header p {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-      margin-top: 5px;
-    }
+    .vault-badge.show { display: block; }
 
     .tree-container {
-      position: relative;
       width: 100%;
       max-width: 380px;
       height: 440px;
@@ -63,19 +55,11 @@
       box-shadow: 0 10px 30px rgba(0,0,0,0.6);
       margin-bottom: 12px;
     }
+    .tree-svg { width: 85%; height: 85%; filter: drop-shadow(0 0 15px rgba(16, 185, 129, 0.25)); }
+    .star { animation: twinkle 2s ease-in-out infinite; transform-origin: 100px 15px; }
+    @keyframes twinkle { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
 
-    .tree-svg {
-      width: 85%;
-      height: 85%;
-      filter: drop-shadow(0 0 15px rgba(16, 185, 129, 0.2));
-    }
-
-    .ornaments-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-    }
-
+    .ornaments-layer { position: absolute; inset: 0; pointer-events: none; }
     .ornament {
       position: absolute;
       transform: translate(-50%, -50%);
@@ -87,13 +71,15 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      animation: sway 3.5s ease-in-out infinite;
     }
-
-    .ornament:hover {
-      transform: translate(-50%, -50%) scale(1.25);
-      filter: drop-shadow(0 0 8px var(--accent));
+    .ornament:nth-child(odd) { animation-delay: -1.2s; }
+    .ornament:nth-child(3n) { animation-delay: -2.3s; }
+    @keyframes sway {
+      0%,100% { margin-top: 0; }
+      50% { margin-top: 3px; }
     }
-
+    .ornament:hover { transform: translate(-50%, -50%) scale(1.25); filter: drop-shadow(0 0 8px var(--accent)); }
     .ornament-name {
       font-size: 0.65rem;
       background: rgba(15, 23, 42, 0.85);
@@ -103,9 +89,11 @@
       margin-top: -4px;
       border: 1px solid #334155;
       white-space: nowrap;
+      max-width: 90px;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Sayfalama Çubuğu */
     .pagination {
       width: 100%;
       max-width: 380px;
@@ -115,7 +103,6 @@
       gap: 10px;
       margin-bottom: 14px;
     }
-
     .page-btn {
       background: #151b26;
       color: var(--text-main);
@@ -127,23 +114,9 @@
       cursor: pointer;
       transition: 0.15s;
     }
-
-    .page-btn:hover:not(:disabled) {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .page-btn:disabled {
-      opacity: 0.35;
-      cursor: not-allowed;
-    }
-
-    .page-info {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      text-align: center;
-      flex: 1;
-    }
+    .page-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .page-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .page-info { font-size: 0.85rem; color: var(--text-muted); text-align: center; flex: 1; }
 
     .btn {
       background: linear-gradient(135deg, #00f2fe 0%, #4facfe 100%);
@@ -159,15 +132,8 @@
       width: 100%;
       max-width: 380px;
     }
-
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .btn:active:not(:disabled) {
-      transform: scale(0.97);
-    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
 
     .modal-overlay {
       position: fixed;
@@ -180,11 +146,7 @@
       padding: 20px;
       z-index: 100;
     }
-
-    .modal-overlay.active {
-      display: flex;
-    }
-
+    .modal-overlay.active { display: flex; }
     .modal {
       background: var(--card-bg);
       border: 1px solid #2a3649;
@@ -194,20 +156,8 @@
       max-width: 360px;
       box-shadow: 0 15px 40px rgba(0,0,0,0.8);
     }
-
-    .modal h2 {
-      font-size: 1.2rem;
-      margin-bottom: 15px;
-      text-align: center;
-    }
-
-    .icon-selector {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 15px;
-      gap: 8px;
-    }
-
+    .modal h2 { font-size: 1.2rem; margin-bottom: 15px; text-align: center; }
+    .icon-selector { display: flex; justify-content: space-between; margin-bottom: 15px; gap: 8px; }
     .icon-option {
       font-size: 1.6rem;
       padding: 8px;
@@ -219,12 +169,7 @@
       text-align: center;
       transition: 0.2s;
     }
-
-    .icon-option.selected {
-      border-color: var(--accent);
-      background: rgba(0, 242, 254, 0.1);
-    }
-
+    .icon-option.selected { border-color: var(--accent); background: rgba(0, 242, 254, 0.1); }
     input, textarea {
       width: 100%;
       background: #0f141d;
@@ -232,31 +177,15 @@
       border-radius: 10px;
       padding: 12px;
       color: var(--text-main);
-      margin-bottom: 12px;
+      margin-bottom: 6px;
       font-size: 0.95rem;
       outline: none;
     }
-
-    input:focus, textarea:focus {
-      border-color: var(--accent);
-    }
-
-    textarea {
-      resize: none;
-      height: 90px;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 10px;
-    }
-
-    .btn-secondary {
-      background: #1e293b;
-      color: var(--text-main);
-      box-shadow: none;
-    }
-
+    input:focus, textarea:focus { border-color: var(--accent); }
+    textarea { resize: none; height: 90px; }
+    .counter { font-size: 0.72rem; color: var(--text-muted); text-align: right; margin-bottom: 10px; }
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-secondary { background: #1e293b; color: var(--text-main); box-shadow: none; }
     .message-box {
       background: #0f141d;
       padding: 15px;
@@ -266,29 +195,44 @@
       line-height: 1.5;
       font-size: 0.95rem;
       word-wrap: break-word;
+      white-space: pre-wrap;
     }
+    .msg-date { font-size: 0.72rem; color: var(--text-muted); text-align: center; }
+    .loading-text { position: absolute; color: var(--accent); font-size: 0.9rem; animation: pulse 1.2s infinite; z-index: 2; }
+    @keyframes pulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
 
-    .loading-text {
-      position: absolute;
-      color: var(--accent);
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: var(--text-main);
+      padding: 10px 18px;
+      border-radius: 12px;
       font-size: 0.9rem;
-      animation: pulse 1.2s infinite;
+      opacity: 0;
+      transition: 0.3s;
+      z-index: 200;
+      pointer-events: none;
+      max-width: 90%;
+      text-align: center;
     }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 0.4; }
-      50% { opacity: 1; }
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
+  <canvas id="snow"></canvas>
 
   <header>
     <h1>🎄 Cemal'in Ağacı</h1>
     <p id="statusText">Bir süs seç ve yeni yıl mesajını bırak!</p>
   </header>
 
-  <div class="tree-container">
+  <div class="vault-badge" id="vaultBadge">🔓 Kasa açık: tüm mesajlar okunabilir</div>
+
+  <div class="tree-container" id="treeContainer">
     <div class="loading-text" id="loadingIndicator">Süsler yükleniyor...</div>
 
     <svg class="tree-svg" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
@@ -296,7 +240,7 @@
       <polygon points="100,15 35,95 165,95" fill="#0f5132"/>
       <polygon points="100,55 25,145 175,145" fill="#146c43"/>
       <polygon points="100,100 15,198 185,198" fill="#198754"/>
-      <text x="100" y="22" font-size="24" text-anchor="middle">⭐</text>
+      <text class="star" x="100" y="22" font-size="24" text-anchor="middle">⭐</text>
     </svg>
 
     <div class="ornaments-layer" id="ornamentsLayer"></div>
@@ -304,7 +248,7 @@
 
   <div class="pagination">
     <button class="page-btn" id="prevPageBtn">◀ Önceki</button>
-    <div class="page-info" id="pageInfo">Sayfa 1 / 1 (0 süs)</div>
+    <div class="page-info" id="pageInfo">Ağaç 1 / 1 (0 süs)</div>
     <button class="page-btn" id="nextPageBtn">Sonraki ▶</button>
   </div>
 
@@ -313,7 +257,6 @@
   <div class="modal-overlay" id="addModal">
     <div class="modal">
       <h2>Süsünü Seç ve Mesaj Yaz</h2>
-
       <div class="icon-selector" id="iconSelector">
         <div class="icon-option selected" data-icon="🔴">🔴</div>
         <div class="icon-option" data-icon="🎁">🎁</div>
@@ -321,10 +264,9 @@
         <div class="icon-option" data-icon="🔔">🔔</div>
         <div class="icon-option" data-icon="🍬">🍬</div>
       </div>
-
       <input type="text" id="senderName" placeholder="Adın veya takma adın..." maxlength="20">
       <textarea id="senderMessage" placeholder="Mesajını buraya bırak..." maxlength="250"></textarea>
-
+      <div class="counter"><span id="charCount">0</span>/250</div>
       <div class="modal-actions">
         <button class="btn btn-secondary" id="cancelAddBtn">İptal</button>
         <button class="btn" id="saveBtn">As</button>
@@ -336,13 +278,16 @@
     <div class="modal">
       <h2 id="readTitle">Gönderen</h2>
       <div class="message-box" id="readContent">Mesaj içeriği</div>
-      <button class="btn" id="closeReadBtn">Kapat</button>
+      <div class="msg-date" id="readDate"></div>
+      <button class="btn" id="closeReadBtn" style="margin-top:14px">Kapat</button>
     </div>
   </div>
 
+  <div class="toast" id="toast"></div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getFirestore, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, arrayUnion } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAjDKBmOYXEHVLaDm5HUnTi-eg7JmHmKI8",
@@ -358,7 +303,35 @@
     const db = getFirestore(app);
     const treeDocRef = doc(db, "agaclar", "cemalin_agaci");
 
-    // Her ağaçta görünecek süs sayısı (14 slot)
+    // ---- Kasa (admin) anahtarı ----
+    // Anahtarın kendisi kodda yok, sadece SHA-256 özeti var.
+    // Kullanım: sayfa_adresi/?kasa=cemal_2027_yilbasi_kasa_9f8K2mP7xQ4zL1vN
+    const KASA_HASH = "e9c905172419f94ef8e9cc2e43e2959d85d708858b4941c7d6740949076a92b4";
+
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    async function checkVault() {
+      const params = new URLSearchParams(window.location.search);
+      let key = params.get("kasa");
+      try {
+        if (key) {
+          sessionStorage.setItem("kasaKey", key);
+          // Anahtarı adres çubuğundan temizle
+          params.delete("kasa");
+          const clean = window.location.pathname + (params.toString() ? "?" + params.toString() : "");
+          history.replaceState(null, "", clean);
+        } else {
+          key = sessionStorage.getItem("kasaKey");
+        }
+      } catch (e) { /* sessionStorage kapalıysa sorun değil */ }
+
+      if (!key || !window.crypto || !crypto.subtle) return false;
+      return (await sha256Hex(key)) === KASA_HASH;
+    }
+
     const slots = [
       { top: 32, left: 45 }, { top: 35, left: 57 },
       { top: 47, left: 38 }, { top: 49, left: 52 }, { top: 46, left: 64 },
@@ -366,14 +339,45 @@
       { top: 75, left: 26 }, { top: 77, left: 40 }, { top: 74, left: 53 }, { top: 78, left: 65 }, { top: 75, left: 76 }
     ];
     const PER_PAGE = slots.length;
+    const MAX_ORNAMENTS = 300;
+    const COOLDOWN_MS = 20000;
+    const unlockDate = new Date("2027-01-01T00:00:00");
 
     let selectedIcon = "🔴";
     let currentOrnaments = [];
     let currentPage = 1;
-    const unlockDate = new Date("2027-01-01T00:00:00");
-    const urlParams = new URLSearchParams(window.location.search);
-    const isAdmin = urlParams.get("admin") === "1";
-    const COOLDOWN_MS = 20000;
+    let vaultOpen = false;
+
+    const $ = id => document.getElementById(id);
+
+    function toast(msg) {
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function isUnlocked() {
+      return vaultOpen || new Date() >= unlockDate;
+    }
+
+    function updateStatus() {
+      if (vaultOpen) {
+        $("statusText").textContent = "Kasa açık, tüm mesajları okuyabilirsin 🎁";
+        return;
+      }
+      const diff = unlockDate - new Date();
+      if (diff <= 0) {
+        $("statusText").textContent = "Yeni yıl geldi! Mesajlar artık açık 🎉";
+        return;
+      }
+      const d = Math.floor(diff / 86400000);
+      const h = Math.floor((diff % 86400000) / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      $("statusText").textContent = `Mesajların açılmasına: ${d}g ${h}s ${m}dk ${s}sn`;
+    }
 
     document.querySelectorAll(".icon-option").forEach(option => {
       option.addEventListener("click", () => {
@@ -383,8 +387,12 @@
       });
     });
 
-    async function loadOrnaments(goToLastPage = false) {
-      const loader = document.getElementById("loadingIndicator");
+    $("senderMessage").addEventListener("input", e => {
+      $("charCount").textContent = e.target.value.length;
+    });
+
+    async function loadOrnaments() {
+      const loader = $("loadingIndicator");
       try {
         const docSnap = await getDoc(treeDocRef);
         loader.style.display = "none";
@@ -397,21 +405,17 @@
         }
 
         const totalPages = Math.max(1, Math.ceil(currentOrnaments.length / PER_PAGE));
-        if (goToLastPage) {
-          currentPage = totalPages;
-        } else if (currentPage > totalPages) {
-          currentPage = totalPages;
-        }
-
+        if (currentPage > totalPages) currentPage = totalPages;
         renderCurrentPage();
       } catch (error) {
         console.error("Veri çekme hatası:", error);
+        loader.style.display = "block";
         loader.innerText = "Bağlantı hatası! Firestore kurallarını kontrol et.";
       }
     }
 
     function renderCurrentPage() {
-      const layer = document.getElementById("ornamentsLayer");
+      const layer = $("ornamentsLayer");
       layer.innerHTML = "";
 
       const totalPages = Math.max(1, Math.ceil(currentOrnaments.length / PER_PAGE));
@@ -428,35 +432,38 @@
           <span>${escapeHTML(item.icon)}</span>
           <span class="ornament-name">${escapeHTML(item.name)}</span>
         `;
-
         el.addEventListener("click", () => openReadModal(item));
         layer.appendChild(el);
       });
 
-      document.getElementById("pageInfo").innerText =
-        `Ağaç ${currentPage} / ${totalPages} (${currentOrnaments.length} süs)`;
-      document.getElementById("prevPageBtn").disabled = currentPage <= 1;
-      document.getElementById("nextPageBtn").disabled = currentPage >= totalPages;
+      $("pageInfo").innerText = `Ağaç ${currentPage} / ${totalPages} (${currentOrnaments.length} süs)`;
+      $("prevPageBtn").disabled = currentPage <= 1;
+      $("nextPageBtn").disabled = currentPage >= totalPages;
     }
 
     async function saveOrnament() {
-      const nameInput = document.getElementById("senderName");
-      const msgInput = document.getElementById("senderMessage");
-      const saveBtn = document.getElementById("saveBtn");
+      const nameInput = $("senderName");
+      const msgInput = $("senderMessage");
+      const saveBtn = $("saveBtn");
 
       const name = nameInput.value.trim().slice(0, 20);
       const message = msgInput.value.trim().slice(0, 250);
       const icon = String(selectedIcon).slice(0, 8);
 
       if (!name || !message) {
-        alert("İsim ve mesaj alanını boş bırakma knk!");
+        toast("İsim ve mesaj alanını boş bırakma knk!");
         return;
       }
 
       const lastSent = Number(localStorage.getItem("lastOrnamentTime") || 0);
       const remainingSec = Math.ceil((COOLDOWN_MS - (Date.now() - lastSent)) / 1000);
       if (remainingSec > 0) {
-        alert(`Çok hızlı asıyorsun bro 😅 ${remainingSec} saniye sonra tekrar dene.`);
+        toast(`Çok hızlı asıyorsun bro 😅 ${remainingSec} sn sonra tekrar dene.`);
+        return;
+      }
+
+      if (currentOrnaments.length >= MAX_ORNAMENTS) {
+        toast("Maksimum süs sınırına ulaşıldı kardo!");
         return;
       }
 
@@ -464,41 +471,30 @@
       saveBtn.innerText = "Asılıyor...";
 
       try {
-        const latestSnap = await getDoc(treeDocRef);
-        const baseList = (latestSnap.exists() && Array.isArray(latestSnap.data().susler))
-          ? latestSnap.data().susler
-          : currentOrnaments;
-
-        if (baseList.length >= 300) {
-          alert("Maksimum süs sınırına ulaşıldı kardo!");
-          return;
-        }
-
         const newOrnament = {
-          id: Math.floor(Date.now()),
-          name: name,
-          icon: icon,
-          message: message,
+          id: Date.now(),
+          name,
+          icon,
+          message,
           createdAt: new Date().toISOString()
         };
 
-        const updatedList = [...baseList, newOrnament];
-
-        await updateDoc(treeDocRef, {
-          susler: updatedList
-        });
+        // arrayUnion: aynı anda birden fazla kişi süs asarsa birbirini ezmez
+        await updateDoc(treeDocRef, { susler: arrayUnion(newOrnament) });
 
         localStorage.setItem("lastOrnamentTime", String(Date.now()));
-        currentOrnaments = updatedList;
-        currentPage = Math.max(1, Math.ceil(currentOrnaments.length / PER_PAGE));
-        renderCurrentPage();
-
         nameInput.value = "";
         msgInput.value = "";
+        $("charCount").textContent = "0";
         closeModals();
+
+        await loadOrnaments();
+        currentPage = Math.max(1, Math.ceil(currentOrnaments.length / PER_PAGE));
+        renderCurrentPage();
+        toast("Süsün asıldı 🎄");
       } catch (error) {
         console.error("Kaydetme hatası:", error);
-        alert("Süs asılırken hata oluştu: " + error.message);
+        toast("Süs asılırken hata oluştu: " + error.message);
       } finally {
         saveBtn.disabled = false;
         saveBtn.innerText = "As";
@@ -506,19 +502,19 @@
     }
 
     function openReadModal(item) {
-      const now = new Date();
-      const isUnlocked = isAdmin || now >= unlockDate;
+      $("readTitle").innerText = `${item.icon} ${item.name} diyor ki:`;
 
-      document.getElementById("readTitle").innerText = `${item.icon} ${item.name} diyor ki:`;
-
-      if (isUnlocked) {
-        document.getElementById("readContent").innerText = item.message;
+      if (isUnlocked()) {
+        $("readContent").innerText = item.message;
+        $("readDate").innerText = item.createdAt
+          ? new Date(item.createdAt).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" })
+          : "";
       } else {
-        document.getElementById("readContent").innerHTML =
+        $("readContent").innerHTML =
           `🔒 <b>Bu mesaj henüz kilitli!</b><br><br>1 Ocak'ta yılbaşına girdiğimizde okunabilecek 👀`;
+        $("readDate").innerText = "";
       }
-
-      document.getElementById("readModal").classList.add("active");
+      $("readModal").classList.add("active");
     }
 
     function closeModals() {
@@ -531,29 +527,61 @@
       }[tag]));
     }
 
-    document.getElementById("prevPageBtn").addEventListener("click", () => {
-      if (currentPage > 1) {
-        currentPage--;
-        renderCurrentPage();
-      }
+    $("prevPageBtn").addEventListener("click", () => {
+      if (currentPage > 1) { currentPage--; renderCurrentPage(); }
     });
-
-    document.getElementById("nextPageBtn").addEventListener("click", () => {
+    $("nextPageBtn").addEventListener("click", () => {
       const totalPages = Math.max(1, Math.ceil(currentOrnaments.length / PER_PAGE));
-      if (currentPage < totalPages) {
-        currentPage++;
-        renderCurrentPage();
+      if (currentPage < totalPages) { currentPage++; renderCurrentPage(); }
+    });
+    $("openAddBtn").addEventListener("click", () => $("addModal").classList.add("active"));
+    $("cancelAddBtn").addEventListener("click", closeModals);
+    $("closeReadBtn").addEventListener("click", closeModals);
+    $("saveBtn").addEventListener("click", saveOrnament);
+    document.querySelectorAll(".modal-overlay").forEach(ov => {
+      ov.addEventListener("click", e => { if (e.target === ov) closeModals(); });
+    });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeModals(); });
+
+    // ---- Kar efekti ----
+    (function snow() {
+      const c = $("snow");
+      const ctx = c.getContext("2d");
+      let w, h;
+      const flakes = Array.from({ length: 60 }, () => ({
+        x: Math.random(), y: Math.random(),
+        r: Math.random() * 2 + 0.8,
+        s: Math.random() * 0.6 + 0.3,
+        d: Math.random() * Math.PI * 2
+      }));
+      function resize() { w = c.width = innerWidth; h = c.height = innerHeight; }
+      addEventListener("resize", resize);
+      resize();
+      function tick() {
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+        flakes.forEach(f => {
+          f.y += f.s / 400 * 6;
+          f.d += 0.01;
+          f.x += Math.sin(f.d) * 0.0005;
+          if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
+          ctx.beginPath();
+          ctx.arc(f.x * w, f.y * h, f.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+        requestAnimationFrame(tick);
       }
-    });
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) tick();
+    })();
 
-    document.getElementById("openAddBtn").addEventListener("click", () => {
-      document.getElementById("addModal").classList.add("active");
-    });
-    document.getElementById("cancelAddBtn").addEventListener("click", closeModals);
-    document.getElementById("closeReadBtn").addEventListener("click", closeModals);
-    document.getElementById("saveBtn").addEventListener("click", saveOrnament);
-
-    loadOrnaments();
+    // ---- Başlat ----
+    (async () => {
+      vaultOpen = await checkVault();
+      if (vaultOpen) $("vaultBadge").classList.add("show");
+      updateStatus();
+      setInterval(updateStatus, 1000);
+      loadOrnaments();
+    })();
   </script>
 </body>
 </html>
