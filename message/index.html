@@ -3,131 +3,247 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sohbet</title>
+<title>sohbet</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;700&family=Unbounded:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#e4eee8; --ink:#12302b; --muted:#5d7a73; --card:#ffffff;
-  --mine:#0f5a4f; --mine-ink:#f3fbf8; --accent:#f2b632; --line:#c9dad2;
-  font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:#0b0720; --ink:#f3efff; --mut:#a79ec7; --glass:rgba(255,255,255,.07); --line:rgba(255,255,255,.13);
+  --g:linear-gradient(135deg,#8b5cf6,#ec4899); color-scheme:dark;
+  font-family:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--ink)}
-body{display:flex;justify-content:center}
-.app{display:flex;flex-direction:column;width:100%;max-width:720px;height:100%;background:var(--bg)}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
-h1{margin:0;font-size:1.5rem;font-weight:800;letter-spacing:-.02em}
-.who{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--muted)}
-.dot{width:9px;height:9px;border-radius:50%;background:#b8c7c1}
-.dot.on{background:#2fa36b}
-button{font:inherit;cursor:pointer}
-.link{background:none;border:0;color:var(--mine);text-decoration:underline;padding:0}
-#list{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:78%;padding:9px 13px 7px;border-radius:16px 16px 16px 4px;background:var(--card);align-self:flex-start;border:1px solid var(--line)}
-.msg.mine{align-self:flex-end;background:var(--mine);color:var(--mine-ink);border-color:var(--mine);border-radius:16px 16px 4px 16px}
-.msg .name{font-weight:600;font-size:.82rem;color:var(--mine);margin-bottom:2px}
-.msg .text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
-.msg .time{font-size:.72rem;opacity:.65;text-align:right;margin-top:3px}
-.empty{margin:auto;text-align:center;color:var(--muted)}
-form.send{display:flex;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
-form.send input{flex:1;min-width:0;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
-form.send button{padding:0 20px;border:0;border-radius:12px;background:var(--accent);color:#2b2100;font-weight:600}
-input:focus-visible,button:focus-visible{outline:3px solid var(--mine);outline-offset:2px}
-button:disabled{opacity:.5;cursor:not-allowed}
-.overlay{position:fixed;inset:0;background:rgba(18,48,43,.55);display:none;align-items:center;justify-content:center;padding:20px}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid #c4b5fd;outline-offset:2px}
+
+/* aurora arka plan */
+.aurora{position:fixed;inset:0;overflow:hidden;z-index:0}
+.aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5}
+.aurora i:nth-child(1){width:55vmax;height:55vmax;left:-15vmax;top:-18vmax;background:#7c3aed}
+.aurora i:nth-child(2){width:45vmax;height:45vmax;right:-14vmax;top:12vmax;background:#db2777}
+.aurora i:nth-child(3){width:40vmax;height:40vmax;left:20vmax;bottom:-22vmax;background:#0891b2}
+@media (prefers-reduced-motion:no-preference){
+  .aurora i{animation:drift 24s ease-in-out infinite alternate}
+  .aurora i:nth-child(2){animation-duration:30s;animation-delay:-8s}
+  .aurora i:nth-child(3){animation-duration:27s;animation-delay:-14s}
+  @keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.18)}}
+  .row{animation:pop .38s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes pop{from{opacity:0;transform:translateY(14px) scale(.92)}}
+  .live.ping{animation:ping .9s ease-out}
+  @keyframes ping{0%{box-shadow:0 0 0 0 rgba(244,114,182,.9)}100%{box-shadow:0 0 0 16px rgba(244,114,182,0)}}
+}
+
+.app{position:relative;z-index:1;display:flex;flex-direction:column;height:100dvh;max-width:780px;margin:0 auto;
+  background:rgba(14,9,38,.55);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+@media (min-width:820px){.app{height:min(92dvh,900px);margin:4dvh auto;border-radius:28px;border:1px solid var(--line);box-shadow:0 30px 80px -20px rgba(0,0,0,.7)}}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.live{width:11px;height:11px;border-radius:50%;background:#6b6590}
+.live.on{background:#f472b6}
+h1{margin:0;font-family:"Unbounded",sans-serif;font-weight:600;font-size:1.25rem;letter-spacing:-.01em}
+.right{display:flex;align-items:center;gap:12px;font-size:.85rem;color:var(--mut)}
+.stack{display:flex}
+.stack .av{width:26px;height:26px;font-size:.7rem;margin-left:-8px;border:2px solid #17104a}
+.stack .av:first-child{margin-left:0}
+.me{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;border-radius:99px;background:var(--glass);border:1px solid var(--line);color:var(--ink)}
+.me:hover{background:rgba(255,255,255,.12)}
+
+.av{--h:260;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.9rem;color:#fff;
+  background:linear-gradient(135deg,hsl(var(--h) 80% 62%),hsl(calc(var(--h) + 50) 80% 48%))}
+
+#list{flex:1;overflow-y:auto;padding:18px 18px 8px;display:flex;flex-direction:column;gap:4px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.sep{align-self:center;margin:14px 0 8px;padding:4px 14px;border-radius:99px;background:var(--glass);border:1px solid var(--line);font-size:.75rem;color:var(--mut)}
+.row{display:flex;align-items:flex-end;gap:9px;max-width:84%}
+.row.mine{align-self:flex-end;flex-direction:row-reverse}
+.row.first{margin-top:10px}
+.sp{width:34px;flex:none}
+.b{padding:8px 14px 6px;border-radius:20px;background:var(--glass);border:1px solid var(--line)}
+.mine .b{background:var(--g);border-color:transparent;box-shadow:0 10px 26px -10px rgba(236,72,153,.7)}
+.name{font-size:.78rem;font-weight:700;margin-bottom:1px;color:hsl(var(--h) 90% 76%)}
+.text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.42}
+.time{font-size:.68rem;opacity:.6;text-align:right;margin-top:2px}
+.empty{margin:auto;text-align:center;color:var(--mut);line-height:1.6}
+.empty b{display:block;font-family:"Unbounded",sans-serif;font-size:1.1rem;color:var(--ink);margin-bottom:4px}
+
+.jump{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);display:none;padding:8px 16px;border-radius:99px;background:var(--g);font-weight:700;font-size:.85rem;box-shadow:0 10px 30px -8px rgba(236,72,153,.8)}
+.jump.show{display:block}
+
+.tray{display:none;flex-wrap:wrap;gap:2px;padding:8px 14px 0}
+.tray.show{display:flex}
+.tray button{font-size:1.4rem;padding:4px 7px;border-radius:10px}
+.tray button:hover{background:var(--glass)}
+form.send{display:flex;align-items:center;gap:8px;padding:12px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+.field{flex:1;min-width:0;display:flex;align-items:center;border-radius:99px;background:var(--glass);border:1px solid var(--line);padding:0 6px 0 16px}
+.field:focus-within{border-color:#a78bfa}
+.field input{flex:1;min-width:0;font:inherit;color:var(--ink);background:none;border:0;outline:0;padding:13px 0}
+.field input::placeholder{color:var(--mut)}
+.emo{font-size:1.3rem;padding:6px 10px;border-radius:99px}
+.go{flex:none;width:48px;height:48px;border-radius:50%;background:var(--g);display:grid;place-items:center;box-shadow:0 10px 26px -8px rgba(236,72,153,.8);transition:transform .15s}
+.go:hover{transform:scale(1.07) rotate(-8deg)}
+.go:disabled,.field input:disabled{opacity:.5;cursor:not-allowed}
+
+.overlay{position:fixed;inset:0;z-index:5;background:rgba(6,3,20,.7);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px}
 .overlay.show{display:flex}
-.box{background:var(--card);border-radius:18px;padding:24px;width:100%;max-width:380px}
-.box h2{margin:0 0 6px;font-size:1.3rem}
-.box p{margin:0 0 14px;color:var(--muted);font-size:.92rem;line-height:1.4}
-.box input{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:12px}
-.box button{width:100%;padding:12px;border:0;border-radius:12px;background:var(--mine);color:var(--mine-ink);font-weight:600}
-.notice{margin:18px;padding:14px 16px;border-radius:12px;background:#fff3d1;border:1px solid #e6c864;line-height:1.5;font-size:.92rem}
-code{background:rgba(0,0,0,.07);padding:1px 5px;border-radius:5px}
-@media (prefers-reduced-motion:no-preference){.msg{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.box{width:100%;max-width:380px;padding:26px;border-radius:24px;background:rgba(28,20,70,.9);border:1px solid var(--line)}
+.box h2{margin:0 0 6px;font-family:"Unbounded",sans-serif;font-size:1.15rem}
+.box p{margin:0 0 16px;color:var(--mut);font-size:.92rem;line-height:1.45}
+.box input{width:100%;font:inherit;color:var(--ink);padding:13px 16px;border-radius:14px;background:var(--glass);border:1px solid var(--line);margin-bottom:10px}
+.box .main{width:100%;padding:13px;border-radius:14px;background:var(--g);font-weight:700}
+.box .dice{width:100%;padding:10px;color:var(--mut);font-size:.9rem}
+.gbtn{width:100%;padding:13px;border-radius:14px;background:#fff;color:#1f1b3a;font-weight:700;margin-bottom:12px}
+.or{text-align:center;color:var(--mut);font-size:.8rem;margin:2px 0 12px}
+.box .ghost{width:100%;padding:10px;color:var(--mut);font-size:.9rem}
+.notice{margin:18px;padding:14px 16px;border-radius:14px;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);line-height:1.5;font-size:.92rem}
+code{background:rgba(255,255,255,.1);padding:1px 6px;border-radius:6px}
+.toast{position:fixed;z-index:9;left:50%;top:18px;transform:translateX(-50%);padding:10px 18px;border-radius:99px;background:#7f1d3a;border:1px solid #f43f5e;font-size:.9rem;display:none}
+.toast.show{display:block}
 </style>
 </head>
 <body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
 <div class="app">
   <header>
-    <h1>Sohbet</h1>
-    <div class="who"><span class="dot" id="dot"></span><span id="nick"></span><button class="link" id="change" type="button">değiştir</button></div>
+    <div class="brand"><span class="live" id="dot"></span><h1>sohbet</h1></div>
+    <div class="right">
+      <div class="stack" id="stack"></div><span id="count"></span>
+      <button class="me" id="change" type="button" title="Takma adı değiştir"><span id="nick"></span><span class="av" id="meAv" style="width:26px;height:26px;font-size:.7rem"></span></button>
+    </div>
   </header>
+
   <div id="list" aria-live="polite"></div>
+  <button class="jump" id="jump" type="button">Yeni mesajlar</button>
+
+  <div class="tray" id="tray"></div>
   <form class="send" id="form">
-    <input id="text" type="text" placeholder="Mesaj yaz" maxlength="1000" autocomplete="off" aria-label="Mesaj">
-    <button id="sendBtn" type="submit">Gönder</button>
+    <div class="field">
+      <input id="text" type="text" placeholder="Bir şey yaz…" maxlength="1000" autocomplete="off" aria-label="Mesaj">
+      <button class="emo" id="emo" type="button" aria-label="Emoji ekle">🙂</button>
+    </div>
+    <button class="go" id="sendBtn" type="submit" aria-label="Gönder">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+    </button>
   </form>
+</div>
+
+<div class="overlay" id="loginBox">
+  <div class="box">
+    <h2>Sohbete gir</h2>
+    <p>Takma adın sana ait kalır, kimse senin adınla yazamaz.</p>
+    <button class="gbtn" id="googleBtn" type="button">Google ile devam et</button>
+    <div class="or">ya da</div>
+    <form id="mailForm">
+      <input id="mail" type="email" required placeholder="E-posta adresin" autocomplete="email" aria-label="E-posta">
+      <button class="main" id="mailBtn" type="submit">Giriş linki gönder</button>
+    </form>
+    <p id="mailMsg" style="margin:12px 0 0"></p>
+  </div>
 </div>
 
 <div class="overlay" id="nickBox">
   <form class="box" id="nickForm">
     <h2>Takma adın ne?</h2>
-    <p>Mesajlarında bu isim görünecek. İstediğin zaman değiştirebilirsin.</p>
+    <p>Mesajlarında bu isim görünecek. Başkası aynı ismi alamaz.</p>
     <input id="nickInput" maxlength="24" required autocomplete="off" aria-label="Takma ad">
-    <button type="submit">Sohbete gir</button>
+    <button class="main" type="submit">Kaydet</button>
+    <button class="dice" id="dice" type="button">🎲 Bana bir isim uydur</button>
+    <button class="ghost" id="cancelNick" type="button">Vazgeç</button>
+    <button class="ghost" id="logout" type="button">Çıkış yap</button>
   </form>
 </div>
+<div class="toast" id="toast" role="alert"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-// 1) Supabase panelinde Project Settings > API bölümünden bu iki değeri al
 const SUPABASE_URL = 'https://hjyavrcpprzxvsffhuir.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_aK4X7nPJPAXGI5kCfqKB_A_O_u81Y2L';
 
 const $ = id => document.getElementById(id);
-const list = $('list');
-const seen = new Set();
-let nick = '';
-try { nick = localStorage.getItem('nick') || ''; } catch (e) {}
-let sb = null;
+const list = $('list'), seen = new Set();
+const cid = Math.random().toString(36).slice(2, 9);
+let nick = '', uid = null, profileExists = false, started = false;
+let sb = null, ch = null, last = null, unseen = 0;
 
-function showNotice() {
-  list.innerHTML = '';
-  const d = document.createElement('div');
-  d.className = 'notice';
-  d.innerHTML = '<b>Bağlantı ayarı eksik.</b> <code>index.html</code> dosyasının en üstündeki <code>SUPABASE_URL</code> ve <code>SUPABASE_KEY</code> değerlerini kendi projenle değiştir.';
-  list.appendChild(d);
-  $('text').disabled = true; $('sendBtn').disabled = true;
+const hue = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+function avatar(name, cls) {
+  const a = document.createElement('div');
+  a.className = 'av' + (cls ? ' ' + cls : '');
+  a.style.setProperty('--h', hue(name));
+  a.textContent = name.trim().charAt(0).toLocaleUpperCase('tr-TR');
+  return a;
+}
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 4000); }
+const nearBottom = () => list.scrollHeight - list.scrollTop - list.clientHeight < 140;
+const toBottom = smooth => { list.scrollTo({ top: list.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); unseen = 0; $('jump').classList.remove('show'); };
+
+function dayLabel(d) {
+  const t = new Date(), y = new Date(); y.setDate(t.getDate() - 1);
+  if (d.toDateString() === t.toDateString()) return 'Bugün';
+  if (d.toDateString() === y.toDateString()) return 'Dün';
+  return d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
 }
 
-function setNick(n) {
-  nick = n.trim().slice(0, 24);
-  try { localStorage.setItem('nick', nick); } catch (e) {}
-  $('nick').textContent = nick;
-  document.querySelectorAll('.msg').forEach(el => el.classList.toggle('mine', el.dataset.user === nick));
-}
-
-function addMessage(m) {
+function addMessage(m, live) {
   if (seen.has(m.id)) return;
   seen.add(m.id);
   const empty = list.querySelector('.empty'); if (empty) empty.remove();
-  const near = list.scrollHeight - list.scrollTop - list.clientHeight < 120;
-  const el = document.createElement('div');
-  el.className = 'msg' + (m.username === nick ? ' mine' : '');
-  el.dataset.user = m.username;
-  const name = document.createElement('div'); name.className = 'name'; name.textContent = m.username;
-  const text = document.createElement('div'); text.className = 'text'; text.textContent = m.content;
-  const time = document.createElement('div'); time.className = 'time';
-  time.textContent = new Date(m.created_at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
-  el.append(name, text, time);
-  list.appendChild(el);
-  if (near || m.username === nick) list.scrollTop = list.scrollHeight;
+  const stick = nearBottom(), mine = !!uid && m.user_id === uid;
+  const d = new Date(m.created_at), day = d.toDateString();
+  if (!last || last.day !== day) {
+    const s = document.createElement('div'); s.className = 'sep'; s.textContent = dayLabel(d); list.appendChild(s); last = null;
+  }
+  const who = m.user_id || m.username;
+  const grouped = last && last.user === who && d - last.t < 120000;
+  const row = document.createElement('div');
+  row.className = 'row' + (mine ? ' mine' : '') + (grouped ? '' : ' first');
+  row.style.setProperty('--h', hue(m.username));
+  if (!mine) row.appendChild(grouped ? Object.assign(document.createElement('div'), { className: 'sp' }) : avatar(m.username));
+  const b = document.createElement('div'); b.className = 'b';
+  if (!mine && !grouped) { const n = document.createElement('div'); n.className = 'name'; n.textContent = m.username; b.appendChild(n); }
+  const t = document.createElement('div'); t.className = 'text'; t.textContent = m.content;
+  const tm = document.createElement('div'); tm.className = 'time';
+  tm.textContent = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+  b.append(t, tm); row.appendChild(b); list.appendChild(row);
+  last = { user: who, day, t: d };
+  if (stick || mine || !live) toBottom(live);
+  else { unseen++; $('jump').textContent = unseen + ' yeni mesaj'; $('jump').classList.add('show'); }
+  if (live && !mine) { const l = $('dot'); l.classList.remove('ping'); void l.offsetWidth; l.classList.add('ping'); }
+}
+
+function renderPresence() {
+  if (!ch) return;
+  const names = [...new Set(Object.values(ch.presenceState()).map(a => a[0] && a[0].nick).filter(Boolean))];
+  const st = $('stack'); st.innerHTML = '';
+  names.slice(0, 4).forEach(n => { const a = avatar(n); a.title = n; st.appendChild(a); });
+  $('count').textContent = names.length ? names.length + ' çevrimiçi' : '';
+}
+
+function setNick(n) {
+  nick = n;
+  $('nick').textContent = nick;
+  const a = avatar(nick); $('meAv').style.setProperty('--h', hue(nick)); $('meAv').textContent = a.textContent;
+  if (ch) ch.track({ nick });
 }
 
 async function load() {
   const { data, error } = await sb.from('messages').select('*').order('created_at', { ascending: false }).limit(100);
-  if (error) { list.innerHTML = '<div class="notice">Mesajlar yüklenemedi: ' + error.message + '<br>setup.sql dosyasını Supabase SQL Editor\'da çalıştırdın mı?</div>'; return; }
-  if (!data.length) list.innerHTML = '<div class="empty">Henüz mesaj yok. İlk mesajı sen yaz.</div>';
-  data.reverse().forEach(addMessage);
-  list.scrollTop = list.scrollHeight;
+  if (error) { list.innerHTML = '<div class="notice">Mesajlar yüklenemedi: ' + error.message + '<br>setup.sql dosyasını ve yetkileri Supabase SQL Editor\'da çalıştırdın mı?</div>'; return; }
+  if (!data.length) list.innerHTML = '<div class="empty"><b>Çok sessiz…</b>İlk mesajı sen yaz.</div>';
+  data.reverse().forEach(m => addMessage(m, false));
+  toBottom(false);
 }
 
 function subscribe() {
-  sb.channel('public:messages')
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, p => addMessage(p.new))
-    .subscribe(status => $('dot').classList.toggle('on', status === 'SUBSCRIBED'));
+  ch = sb.channel('room', { config: { presence: { key: cid } } });
+  ch.on('presence', { event: 'sync' }, renderPresence)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, p => addMessage(p.new, true))
+    .subscribe(status => {
+      $('dot').classList.toggle('on', status === 'SUBSCRIBED');
+      if (status === 'SUBSCRIBED' && nick) ch.track({ nick });
+    });
 }
 
 $('form').addEventListener('submit', async e => {
@@ -135,23 +251,82 @@ $('form').addEventListener('submit', async e => {
   const content = $('text').value.trim();
   if (!content || !sb) return;
   $('sendBtn').disabled = true;
-  const { error } = await sb.from('messages').insert({ username: nick, content });
+  const { data, error } = await sb.from('messages').insert({ username: nick, content }).select().single();
   $('sendBtn').disabled = false;
-  if (error) { alert('Mesaj gönderilemedi: ' + error.message); return; }
-  $('text').value = ''; $('text').focus();
+  if (error) { toast('Mesaj gönderilemedi: ' + error.message); return; }
+  if (data) addMessage(data, true);
+  $('text').value = ''; $('tray').classList.remove('show'); $('text').focus();
 });
 
-$('change').addEventListener('click', () => { $('nickInput').value = nick; $('nickBox').classList.add('show'); $('nickInput').focus(); });
-$('nickForm').addEventListener('submit', e => {
-  e.preventDefault();
-  if ($('nickInput').value.trim()) { setNick($('nickInput').value); $('nickBox').classList.remove('show'); $('text').focus(); }
+list.addEventListener('scroll', () => { if (nearBottom()) { unseen = 0; $('jump').classList.remove('show'); } });
+$('jump').addEventListener('click', () => toBottom(true));
+
+['😀','😂','😍','🔥','👍','🎉','🤔','😭','💜','🙌'].forEach(e => {
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.setAttribute('aria-label', e);
+  b.addEventListener('click', () => { const i = $('text'); i.value += e; i.focus(); });
+  $('tray').appendChild(b);
 });
+$('emo').addEventListener('click', () => $('tray').classList.toggle('show'));
+
+const adj = ['Uykucu','Neşeli','Gizemli','Hızlı','Sakin','Cesur','Tembel','Parlak'];
+const ani = ['Panda','Kedi','Tilki','Baykuş','Ejderha','Penguen','Kaplan','Yunus'];
+$('dice').addEventListener('click', () => { $('nickInput').value = adj[Math.random() * adj.length | 0] + ' ' + ani[Math.random() * ani.length | 0]; });
+$('change').addEventListener('click', () => { $('nickInput').value = nick; $('cancelNick').style.display = ''; $('nickBox').classList.add('show'); $('nickInput').focus(); });
+$('cancelNick').addEventListener('click', () => $('nickBox').classList.remove('show'));
+$('logout').addEventListener('click', async () => { await sb.auth.signOut(); location.reload(); });
+$('nickForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('nickInput').value.trim().slice(0, 24);
+  if (name.length < 2) { toast('İsim en az 2 harf olmalı.'); return; }
+  const { error } = profileExists
+    ? await sb.from('profiles').update({ username: name }).eq('id', uid)
+    : await sb.from('profiles').insert({ id: uid, username: name });
+  if (error) { toast(error.code === '23505' ? 'Bu isim dolu, başka bir tane dene.' : 'Kaydedilemedi: ' + error.message); return; }
+  profileExists = true; setNick(name); $('nickBox').classList.remove('show'); startChat(); $('text').focus();
+});
+
+$('googleBtn').addEventListener('click', async () => {
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+  if (error) toast('Google girişi açılamadı: ' + error.message);
+});
+$('mailForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('mailBtn').disabled = true;
+  const { error } = await sb.auth.signInWithOtp({ email: $('mail').value.trim(), options: { emailRedirectTo: location.origin + location.pathname } });
+  $('mailBtn').disabled = false;
+  if (error) { toast('Gönderilemedi: ' + error.message); return; }
+  $('mailMsg').textContent = 'Giriş linki e-postana gönderildi. Maili aç ve linke tıkla (spam klasörüne de bak).';
+});
+
+function startChat() { if (started) return; started = true; load().then(subscribe); }
+
+async function onSession(session) {
+  if (!session) { uid = null; $('loginBox').classList.add('show'); return; }
+  if (uid === session.user.id) return;
+  uid = session.user.id; $('loginBox').classList.remove('show');
+  const { data, error } = await sb.from('profiles').select('username').eq('id', uid).maybeSingle();
+  if (error) { toast('Profil okunamadı: ' + error.message + ' (setup_giris.sql çalıştı mı?)'); return; }
+  if (data) { profileExists = true; setNick(data.username); startChat(); return; }
+  profileExists = false;
+  const md = session.user.user_metadata || {};
+  $('nickInput').value = (md.full_name || md.name || '').slice(0, 24);
+  $('cancelNick').style.display = 'none';
+  $('nickBox').classList.add('show');
+}
 
 (function init() {
-  if (nick) $('nick').textContent = nick; else $('nickBox').classList.add('show');
-  if (SUPABASE_URL.includes('BURAYA') || SUPABASE_KEY.includes('BURAYA')) { showNotice(); return; }
+  if (SUPABASE_URL.includes('BURAYA') || SUPABASE_KEY.includes('BURAYA')) {
+    list.innerHTML = '<div class="notice"><b>Bağlantı ayarı eksik.</b> <code>SUPABASE_URL</code> ve <code>SUPABASE_KEY</code> değerlerini doldur.</div>';
+    $('text').disabled = true; $('sendBtn').disabled = true; return;
+  }
+  if (location.protocol === 'file:') {
+    list.innerHTML = '<div class="notice"><b>Siteyi bir adresten aç.</b> E-posta ve Google girişi, dosyaya çift tıklayarak açılan sayfada çalışmaz. Siteyi Netlify gibi bir yere yükleyip o adresten aç.</div>';
+    $('text').disabled = true; $('sendBtn').disabled = true; return;
+  }
   sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-  load().then(subscribe);
+  sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === 'INITIAL_SESSION' || ev === 'SIGNED_IN' || ev === 'SIGNED_OUT') setTimeout(() => onSession(session), 0);
+  });
 })();
 </script>
 </body>
