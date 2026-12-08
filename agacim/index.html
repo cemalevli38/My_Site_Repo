@@ -350,11 +350,7 @@
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
     const treeDocRef = doc(db, "agaclar", "cemalin_agaci");
-
-    // ---- Kasa (admin) anahtarı ----
-    // Anahtarın kendisi kodda yok, sadece SHA-256 özeti var.
-    // Kullanım: sayfa_adresi/?kasa=cemal_2027_yilbasi_kasa_9f8K2mP7xQ4zL1vN
-    // Kasayı kapatmak için: düz linke gir, ?kasa=kapat aç ya da rozetteki "Kapat" butonuna bas
+    
     const CLOSE_CODE = "kapat";
     try { sessionStorage.removeItem("kasaKey"); } catch (e) {}
     const KASA_HASH = "e9c905172419f94ef8e9cc2e43e2959d85d708858b4941c7d6740949076a92b4";
