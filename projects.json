@@ -224,6 +224,38 @@
     }
   },
   {
+    "name": "christmas-pc.avif",
+    "path": "christmas-pc.avif",
+    "sha": "3d1f31536e4c283a3dc4dabadb3e1b9bd3c9a084",
+    "size": 902041,
+    "url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/christmas-pc.avif?ref=main",
+    "html_url": "https://github.com/cemalevli38/My_Site_Repo/blob/main/christmas-pc.avif",
+    "git_url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/3d1f31536e4c283a3dc4dabadb3e1b9bd3c9a084",
+    "download_url": "https://raw.githubusercontent.com/cemalevli38/My_Site_Repo/main/christmas-pc.avif",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/christmas-pc.avif?ref=main",
+      "git": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/3d1f31536e4c283a3dc4dabadb3e1b9bd3c9a084",
+      "html": "https://github.com/cemalevli38/My_Site_Repo/blob/main/christmas-pc.avif"
+    }
+  },
+  {
+    "name": "christmas-phone.avif",
+    "path": "christmas-phone.avif",
+    "sha": "32b438356eeb708b986e6c92150f7192d556bc41",
+    "size": 248773,
+    "url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/christmas-phone.avif?ref=main",
+    "html_url": "https://github.com/cemalevli38/My_Site_Repo/blob/main/christmas-phone.avif",
+    "git_url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/32b438356eeb708b986e6c92150f7192d556bc41",
+    "download_url": "https://raw.githubusercontent.com/cemalevli38/My_Site_Repo/main/christmas-phone.avif",
+    "type": "file",
+    "_links": {
+      "self": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/christmas-phone.avif?ref=main",
+      "git": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/32b438356eeb708b986e6c92150f7192d556bc41",
+      "html": "https://github.com/cemalevli38/My_Site_Repo/blob/main/christmas-phone.avif"
+    }
+  },
+  {
     "name": "cs16d",
     "path": "cs16d",
     "sha": "741a65cd931838fc4330237f33a3169b1da7dd84",
@@ -354,16 +386,16 @@
   {
     "name": "projects.json",
     "path": "projects.json",
-    "sha": "63ae14db87f9059acf7da5da90c98e88dfd68cc3",
+    "sha": "6b413b8610bba256346c9c642d3d1bdd3ed94218",
     "size": 29022,
     "url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/projects.json?ref=main",
     "html_url": "https://github.com/cemalevli38/My_Site_Repo/blob/main/projects.json",
-    "git_url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/63ae14db87f9059acf7da5da90c98e88dfd68cc3",
+    "git_url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/6b413b8610bba256346c9c642d3d1bdd3ed94218",
     "download_url": "https://raw.githubusercontent.com/cemalevli38/My_Site_Repo/main/projects.json",
     "type": "file",
     "_links": {
       "self": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/projects.json?ref=main",
-      "git": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/63ae14db87f9059acf7da5da90c98e88dfd68cc3",
+      "git": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/6b413b8610bba256346c9c642d3d1bdd3ed94218",
       "html": "https://github.com/cemalevli38/My_Site_Repo/blob/main/projects.json"
     }
   },
@@ -402,16 +434,16 @@
   {
     "name": "social",
     "path": "social",
-    "sha": "bad282fbe9f4e098004c6b73ba40597eee010431",
+    "sha": "d0c5bf925b112a87b1fe537d6b8472d28a02191d",
     "size": 0,
     "url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/social?ref=main",
     "html_url": "https://github.com/cemalevli38/My_Site_Repo/tree/main/social",
-    "git_url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/trees/bad282fbe9f4e098004c6b73ba40597eee010431",
+    "git_url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/trees/d0c5bf925b112a87b1fe537d6b8472d28a02191d",
     "download_url": null,
     "type": "dir",
     "_links": {
       "self": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/social?ref=main",
-      "git": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/trees/bad282fbe9f4e098004c6b73ba40597eee010431",
+      "git": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/trees/d0c5bf925b112a87b1fe537d6b8472d28a02191d",
       "html": "https://github.com/cemalevli38/My_Site_Repo/tree/main/social"
     }
   },
