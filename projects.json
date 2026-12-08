@@ -50,16 +50,16 @@
   {
     "name": "agacim",
     "path": "agacim",
-    "sha": "58dd32e572df31cec8a3ee0eba65fdede7770013",
+    "sha": "bb5efbd4b8002d79b12e60f507abd2d6cb2a8915",
     "size": 0,
     "url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/agacim?ref=main",
     "html_url": "https://github.com/cemalevli38/My_Site_Repo/tree/main/agacim",
-    "git_url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/trees/58dd32e572df31cec8a3ee0eba65fdede7770013",
+    "git_url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/trees/bb5efbd4b8002d79b12e60f507abd2d6cb2a8915",
     "download_url": null,
     "type": "dir",
     "_links": {
       "self": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/agacim?ref=main",
-      "git": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/trees/58dd32e572df31cec8a3ee0eba65fdede7770013",
+      "git": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/trees/bb5efbd4b8002d79b12e60f507abd2d6cb2a8915",
       "html": "https://github.com/cemalevli38/My_Site_Repo/tree/main/agacim"
     }
   },
@@ -354,16 +354,16 @@
   {
     "name": "projects.json",
     "path": "projects.json",
-    "sha": "b1c3741573f2047e027e9d24f7b207405cd2d621",
-    "size": 28242,
+    "sha": "a6c937a69a4aa700e5c27bf3f1df0f47e8a4b082",
+    "size": 29022,
     "url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/projects.json?ref=main",
     "html_url": "https://github.com/cemalevli38/My_Site_Repo/blob/main/projects.json",
-    "git_url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/b1c3741573f2047e027e9d24f7b207405cd2d621",
+    "git_url": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/a6c937a69a4aa700e5c27bf3f1df0f47e8a4b082",
     "download_url": "https://raw.githubusercontent.com/cemalevli38/My_Site_Repo/main/projects.json",
     "type": "file",
     "_links": {
       "self": "https://api.github.com/repos/cemalevli38/My_Site_Repo/contents/projects.json?ref=main",
-      "git": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/b1c3741573f2047e027e9d24f7b207405cd2d621",
+      "git": "https://api.github.com/repos/cemalevli38/My_Site_Repo/git/blobs/a6c937a69a4aa700e5c27bf3f1df0f47e8a4b082",
       "html": "https://github.com/cemalevli38/My_Site_Repo/blob/main/projects.json"
     }
   },
