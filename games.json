@@ -68,7 +68,7 @@
         "state": "uploaded",
         "size": 86030899,
         "digest": "sha256:2d4c99b0e5b96144ed9ae763ccef2356e182966247cbfad1f9ea4a32e6f3d039",
-        "download_count": 1,
+        "download_count": 2,
         "created_at": "2026-12-03T14:51:58Z",
         "updated_at": "2026-12-03T14:53:15Z",
         "browser_download_url": "https://github.com/cemalevli38/games/releases/download/doom/doom.zip"
