@@ -68,7 +68,7 @@
         "state": "uploaded",
         "size": 86030899,
         "digest": "sha256:2d4c99b0e5b96144ed9ae763ccef2356e182966247cbfad1f9ea4a32e6f3d039",
-        "download_count": 2,
+        "download_count": 5,
         "created_at": "2026-12-03T14:51:58Z",
         "updated_at": "2026-12-03T14:53:15Z",
         "browser_download_url": "https://github.com/cemalevli38/games/releases/download/doom/doom.zip"
@@ -104,7 +104,7 @@
         "state": "uploaded",
         "size": 4196020,
         "digest": "sha256:bb449c7480e9a02a62012d041406e8e43daa51caa0650646d1307d8650b8f837",
-        "download_count": 1,
+        "download_count": 2,
         "created_at": "2026-12-03T14:55:08Z",
         "updated_at": "2026-12-03T14:55:12Z",
         "browser_download_url": "https://github.com/cemalevli38/games/releases/download/doom/Doom1.WAD"
@@ -140,7 +140,7 @@
         "state": "uploaded",
         "size": 14604584,
         "digest": "sha256:10d67824b11025ddd9198e8cfc87ca335ee6e2d3e63af4180fa9b8a471893255",
-        "download_count": 1,
+        "download_count": 3,
         "created_at": "2026-12-03T14:55:12Z",
         "updated_at": "2026-12-03T14:55:26Z",
         "browser_download_url": "https://github.com/cemalevli38/games/releases/download/doom/Doom2.wad"
@@ -176,7 +176,7 @@
         "state": "uploaded",
         "size": 17420824,
         "digest": "sha256:a83b00c636fa3308286e76b1b3153fc14507caf994b0450770421260b08efed8",
-        "download_count": 1,
+        "download_count": 2,
         "created_at": "2026-12-03T14:54:53Z",
         "updated_at": "2026-12-03T14:55:08Z",
         "browser_download_url": "https://github.com/cemalevli38/games/releases/download/doom/Plutonia.wad"
@@ -255,7 +255,7 @@
         "state": "uploaded",
         "size": 4459659,
         "digest": "sha256:596148fd2a2a4c26bc1ec2092b9a4deac74bd6decab88ff5b3ce7aa03adced11",
-        "download_count": 5,
+        "download_count": 6,
         "created_at": "2026-10-14T17:07:33Z",
         "updated_at": "2026-10-14T17:07:38Z",
         "browser_download_url": "https://github.com/cemalevli38/games/releases/download/FlashGame5/Fireboy.and.Watergirl.in.The.Crystal.Temple.swf"
@@ -1118,7 +1118,7 @@
         "state": "uploaded",
         "size": 67826994,
         "digest": "sha256:fe3ebbdaba19c44bd448e3484d6e603a3830077b93ad355161c1a7f0218253fd",
-        "download_count": 44,
+        "download_count": 45,
         "created_at": "2026-04-15T16:02:25Z",
         "updated_at": "2026-09-07T16:20:57Z",
         "browser_download_url": "https://github.com/cemalevli38/games/releases/download/CS16/cs16.exe"
