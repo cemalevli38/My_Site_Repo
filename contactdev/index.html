@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Geliştiriciye Mesaj | Cemal Evli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #10131c;
+    --panel: #181c28;
+    --line: #2a3045;
+    --text: #e6e9f2;
+    --muted: #8a92a8;
+    --accent: #7c5cff;
+    --ok: #3ddc97;
+    --err: #ff6b7a;
+    --font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { color-scheme: dark; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 48px 20px;
+    line-height: 1.5;
+  }
+  main { width: 100%; max-width: 520px; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 36px; }
+  .who { display: flex; align-items: center; gap: 14px; }
+  .who img { width: 52px; height: 52px; border-radius: 50%; border: 2px solid var(--line); }
+  .who strong { display: block; font-weight: 800; font-size: 1.05rem; }
+  .who span { color: var(--muted); font-size: .9rem; }
+
+  .lang { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .lang button {
+    background: none; border: 0; color: var(--muted); font: inherit; font-size: .85rem;
+    padding: 6px 12px; cursor: pointer;
+  }
+  .lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+
+  h1 { font-size: clamp(2rem, 7vw, 2.8rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; margin-bottom: 12px; }
+  .lead { color: var(--muted); margin-bottom: 32px; max-width: 44ch; }
+
+  form { display: grid; gap: 18px; }
+  label { display: grid; gap: 6px; font-weight: 600; font-size: .95rem; }
+  label small { font-weight: 400; color: var(--muted); }
+  input, textarea {
+    font: inherit; color: var(--text); background: var(--panel);
+    border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; width: 100%;
+  }
+  textarea { min-height: 160px; resize: vertical; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  .count { justify-self: end; font-size: .8rem; color: var(--muted); font-weight: 400; }
+
+  .send {
+    font: inherit; font-weight: 600; font-size: 1rem; cursor: pointer;
+    background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 14px 20px;
+    transition: transform .12s ease, opacity .12s ease;
+  }
+  .send:active { transform: scale(.98); }
+  .send:disabled { opacity: .55; cursor: not-allowed; }
+
+  .status { min-height: 1.5em; font-size: .95rem; }
+  .status.ok { color: var(--ok); }
+  .status.err { color: var(--err); }
+
+  .trap { position: absolute; left: -9999px; }
+
+  @media (prefers-reduced-motion: reduce) { .send { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="who">
+      <img src="https://github.com/cemalevli38.png?size=104" alt="Cemal Evli" width="52" height="52">
+      <div>
+        <strong>Cemal Evli</strong>
+        <span data-i18n="role">Developer &amp; Cyber Enthusiast</span>
+      </div>
+    </div>
+    <div class="lang" role="group" aria-label="Language">
+      <button type="button" data-lang="tr" aria-pressed="true">TR</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </div>
+
+  <h1 data-i18n="title">Geliştiriciye mesaj gönder</h1>
+  <p class="lead" data-i18n="lead">Hata bulduysan, fikrin varsa ya da sadece selam vermek istiyorsan yaz. Mesajın doğrudan bana ulaşır.</p>
+
+  <form id="devForm" novalidate>
+    <input type="checkbox" name="botcheck" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <label>
+      <span data-i18n="name">İsmin</span>
+      <input type="text" name="name" maxlength="50" required autocomplete="name">
+    </label>
+
+    <label>
+      <span><span data-i18n="email">E-posta</span> <small data-i18n="optional">(cevap istiyorsan)</small></span>
+      <input type="email" name="email" maxlength="100" autocomplete="email">
+    </label>
+
+    <label>
+      <span data-i18n="message">Mesajın</span>
+      <textarea name="message" id="msg" maxlength="1000" required></textarea>
+      <span class="count" id="count">0 / 1000</span>
+    </label>
+
+    <button class="send" id="sendBtn" type="submit" data-i18n="send">Mesajı gönder</button>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </form>
+</main>
+
+<script>
+// Cloudflare Worker adresin (worker.js deploy edince verilen URL)
+const WORKER_URL = "https://BURAYA-WORKER-ADRESI.workers.dev";
+const COOLDOWN = 7 * 24 * 60 * 60 * 1000; // 1 hafta
+
+const T = {
+  tr: {
+    role: "Developer & Cyber Enthusiast",
+    title: "Geliştiriciye mesaj gönder",
+    lead: "Hata bulduysan, fikrin varsa ya da sadece selam vermek istiyorsan yaz. Mesajın doğrudan bana ulaşır.",
+    name: "İsmin", email: "E-posta", optional: "(cevap istiyorsan)", message: "Mesajın",
+    send: "Mesajı gönder", sending: "Gönderiliyor…",
+    ok: "Mesajın gönderildi, teşekkürler!",
+    fail: "Mesaj gönderilemedi. Biraz sonra tekrar dene.",
+    empty: "İsim ve mesaj alanlarını doldur.",
+    mail: "E-posta adresi geçerli görünmüyor.",
+    wait: "Bu cihazdan bu hafta zaten mesaj gönderdin. Haftada bir mesaj atılabiliyor.",
+    limit: "Bu IP adresinden bu hafta zaten mesaj gönderilmiş. Haftada bir mesaj atılabiliyor.",
+    nokey: "Worker adresi eklenmemiş. Dosyadaki WORKER_URL kısmını değiştir."
+  },
+  en: {
+    role: "Developer & Cyber Enthusiast",
+    title: "Message the developer",
+    lead: "Found a bug, have an idea, or just want to say hi? Write below. Your message reaches me directly.",
+    name: "Your name", email: "Email", optional: "(if you want a reply)", message: "Your message",
+    send: "Send message", sending: "Sending…",
+    ok: "Message sent, thank you!",
+    fail: "Couldn't send the message. Try again in a bit.",
+    empty: "Fill in your name and message.",
+    mail: "That email address doesn't look valid.",
+    wait: "You already sent a message from this device this week. One message per week.",
+    limit: "A message was already sent from this IP address this week. One message per week.",
+    nokey: "No worker URL set. Replace WORKER_URL in the file."
+  }
+};
+
+let lang = localStorage.getItem("lang") || (navigator.language.startsWith("tr") ? "tr" : "en");
+const $ = id => document.getElementById(id);
+const form = $("devForm"), statusEl = $("status"), btn = $("sendBtn"), msg = $("msg");
+
+function applyLang(l) {
+  lang = l;
+  try { localStorage.setItem("lang", l); } catch (e) {}
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T[l][el.dataset.i18n]; });
+  document.querySelectorAll("[data-lang]").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === l));
+}
+document.querySelectorAll("[data-lang]").forEach(b => b.addEventListener("click", () => applyLang(b.dataset.lang)));
+applyLang(lang);
+
+msg.addEventListener("input", () => { $("count").textContent = msg.value.length + " / 1000"; });
+
+function say(text, type) { statusEl.textContent = text; statusEl.className = "status " + (type || ""); }
+
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const t = T[lang];
+  const f = new FormData(form);
+
+  if (WORKER_URL.includes("BURAYA")) return say(t.nokey, "err");
+  if (!f.get("name").trim() || !f.get("message").trim()) return say(t.empty, "err");
+  const mail = f.get("email").trim();
+  if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) return say(t.mail, "err");
+
+  let last = 0;
+  try { last = +localStorage.getItem("lastSent") || 0; } catch (e) {}
+  if (Date.now() - last < COOLDOWN) return say(t.wait, "err");
+
+  btn.disabled = true; btn.textContent = t.sending; say("");
+  try {
+    const r = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: f.get("name").trim(),
+        email: mail,
+        message: f.get("message").trim(),
+        botcheck: f.get("botcheck") ? "1" : ""
+      })
+    });
+    if (r.status === 429) {
+      say(t.limit, "err");
+      try { localStorage.setItem("lastSent", Date.now()); } catch (e) {}
+      return;
+    }
+    const j = await r.json();
+    if (j.success) {
+      say(t.ok, "ok");
+      form.reset(); $("count").textContent = "0 / 1000";
+      try { localStorage.setItem("lastSent", Date.now()); } catch (e) {}
+    } else {
+      say(t.fail, "err");
+    }
+  } catch (err) {
+    say(t.fail, "err");
+  } finally {
+    btn.disabled = false; btn.textContent = t.send;
+  }
+});
+</script>
+</body>
+</html>
