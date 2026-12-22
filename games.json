@@ -68,7 +68,7 @@
         "state": "uploaded",
         "size": 86030899,
         "digest": "sha256:2d4c99b0e5b96144ed9ae763ccef2356e182966247cbfad1f9ea4a32e6f3d039",
-        "download_count": 6,
+        "download_count": 7,
         "created_at": "2026-12-03T14:51:58Z",
         "updated_at": "2026-12-03T14:53:15Z",
         "browser_download_url": "https://github.com/cemalevli38/games/releases/download/doom/doom.zip"
@@ -442,7 +442,7 @@
         "state": "uploaded",
         "size": 13331776,
         "digest": "sha256:5cb69871dd6330ded5951201841bb9b8b68b0fb26edc6c9c4f66028d609eed1f",
-        "download_count": 1,
+        "download_count": 2,
         "created_at": "2026-11-24T14:32:30Z",
         "updated_at": "2026-11-24T14:32:43Z",
         "browser_download_url": "https://github.com/cemalevli38/games/releases/download/FlashGame4/HappyWheels.zip"
@@ -1118,7 +1118,7 @@
         "state": "uploaded",
         "size": 67826994,
         "digest": "sha256:fe3ebbdaba19c44bd448e3484d6e603a3830077b93ad355161c1a7f0218253fd",
-        "download_count": 48,
+        "download_count": 49,
         "created_at": "2026-04-15T16:02:25Z",
         "updated_at": "2026-09-07T16:20:57Z",
         "browser_download_url": "https://github.com/cemalevli38/games/releases/download/CS16/cs16.exe"
